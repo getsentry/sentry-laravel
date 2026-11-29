@@ -439,12 +439,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/NotificationsIntegration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\PennantPackageIntegration\:\:handleFeatureRetrieved\(\) has parameter \$feature with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Features/PennantPackageIntegration.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''resolveName'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
