@@ -67,12 +67,6 @@ parameters:
 			path: src/Sentry/Laravel/Console/TestCommand.php
 
 		-
-			message: '#^Property Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:133\:\:\$command has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
 			message: '#^Access to property \$token on an unknown class Laravel\\Sanctum\\Events\\TokenAuthenticated\.$#'
 			identifier: class.notFound
 			count: 1

@@ -131,6 +131,7 @@ class TestCommand extends Command
 
         // We set a logger so we can surface errors thrown internally by the SDK
         $clientBuilder->setLogger(new class($this) extends AbstractLogger {
+            /** @var TestCommand */
             private $command;
 
             public function __construct(TestCommand $command)
