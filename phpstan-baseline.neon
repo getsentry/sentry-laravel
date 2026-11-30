@@ -2041,7 +2041,7 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/Middleware.php
 
 		-
-			message: '#^Parameter \#3 \$headers of static method Sentry\\DataCollection\\HttpSpanDataCollector\:\:collectHeaders\(\) expects array\<array\<string\>\>, array\<string, list\<string\|null\>\> given\.$#'
+			message: '#^Parameter \#3 \$headers of static method Sentry\\DataCollection\\HttpSpanDataCollector\:\:collectHeaders\(\) expects array\<array\<string\>\>, array\<list\<string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Tracing/Middleware.php
