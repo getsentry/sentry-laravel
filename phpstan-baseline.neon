@@ -1435,12 +1435,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Http\\FlushEventsMiddleware\:\:terminate\(\) has parameter \$response with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Http/FlushEventsMiddleware.php
-
-		-
 			message: '#^Parameter \#1 \$request of method Sentry\\Laravel\\Http\\LaravelRequestFetcher\:\:withoutEmptyParsedBody\(\) expects Psr\\Http\\Message\\ServerRequestInterface, mixed given\.$#'
 			identifier: argument.type
 			count: 1

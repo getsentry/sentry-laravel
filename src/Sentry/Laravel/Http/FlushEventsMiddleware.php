@@ -16,6 +16,9 @@ class FlushEventsMiddleware
         return $next($request);
     }
 
+    /**
+     * @param mixed $response
+     */
     public function terminate(Request $request, $response): void
     {
         Integration::flushEvents();
