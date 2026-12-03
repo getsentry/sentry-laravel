@@ -44,6 +44,9 @@ class ConsoleSchedulingIntegration extends Feature
      */
     private $checkInStore = [];
 
+    /**
+     * @var bool Whether scheduled task check-ins should be sent.
+     */
     private $shouldHandleCheckIn = false;
 
     /**
