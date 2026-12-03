@@ -355,12 +355,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
 
 		-
-			message: '#^Property Sentry\\Laravel\\Features\\ConsoleSchedulingIntegration\:\:\$shouldHandleCheckIn has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
-
-		-
 			message: '#^Cannot access offset ''config'' on Illuminate\\Contracts\\Container\\Container\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
