@@ -17,12 +17,14 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\AgentPrompted;
+use Laravel\Ai\Events\EmbeddingsFailed;
 use Laravel\Ai\Events\EmbeddingsGenerated;
 use Laravel\Ai\Events\GeneratingEmbeddings;
 use Laravel\Ai\Events\InvokingTool;
 use Laravel\Ai\Events\PromptingAgent;
 use Laravel\Ai\Events\StartingStep;
 use Laravel\Ai\Events\StepCompleted;
+use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Events\ToolInvoked;
 use Laravel\Ai\Gateway\StepResponse;
 use Laravel\Ai\Messages\AssistantMessage;
@@ -113,8 +115,10 @@ class AiIntegration extends Feature
         $events->listen(\Laravel\Ai\Events\AgentStreamed::class, [$this, 'handleAgentPromptedForTracing']);
         $events->listen(\Laravel\Ai\Events\InvokingTool::class, [$this, 'handleInvokingToolForTracing']);
         $events->listen(\Laravel\Ai\Events\ToolInvoked::class, [$this, 'handleToolInvokedForTracing']);
+        $events->listen(\Laravel\Ai\Events\ToolFailed::class, [$this, 'handleToolFailedForTracing']);
         $events->listen(\Laravel\Ai\Events\GeneratingEmbeddings::class, [$this, 'handleGeneratingEmbeddingsForTracing']);
         $events->listen(\Laravel\Ai\Events\EmbeddingsGenerated::class, [$this, 'handleEmbeddingsGeneratedForTracing']);
+        $events->listen(\Laravel\Ai\Events\EmbeddingsFailed::class, [$this, 'handleEmbeddingsFailedForTracing']);
 
         $events->listen(StartingStep::class, [$this, 'handleStartingStep']);
         $events->listen(StepCompleted::class, [$this, 'handleStepCompleted']);
@@ -439,6 +443,21 @@ class AiIntegration extends Feature
         }
     }
 
+    public function handleToolFailedForTracing(ToolFailed $event): void
+    {
+        $invocation = $this->toolInvocations->pull($event->toolInvocationId);
+        if ($invocation === null) {
+            return;
+        }
+
+        $invocation['span']->setStatus(SpanStatus::internalError());
+        $invocation['span']->finish();
+
+        if ($invocation['parentSpan'] !== null) {
+            SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
+        }
+    }
+
     public function handleGeneratingEmbeddingsForTracing(GeneratingEmbeddings $event): void
     {
         if (!$this->isTracingFeatureEnabled(self::FEATURE_KEY_EMBEDDINGS)) {
@@ -499,6 +518,21 @@ class AiIntegration extends Feature
         $span->setData($data->toArray());
         $span->setStatus(SpanStatus::ok());
         $span->finish();
+
+        if ($invocation['parentSpan'] !== null) {
+            SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
+        }
+    }
+
+    public function handleEmbeddingsFailedForTracing(EmbeddingsFailed $event): void
+    {
+        $invocation = $this->embeddingsInvocations->pull($event->invocationId);
+        if ($invocation === null) {
+            return;
+        }
+
+        $invocation['span']->setStatus(SpanStatus::internalError());
+        $invocation['span']->finish();
 
         if ($invocation['parentSpan'] !== null) {
             SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
