@@ -24,7 +24,7 @@ class EventHandler
     /**
      * Map event handlers to events.
      *
-     * @var array
+     * @var array<class-string, string>
      */
     protected static $eventHandlerMap = [
         RoutingEvents\RouteMatched::class => 'routeMatched',
