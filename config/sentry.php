@@ -41,6 +41,9 @@ return [
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#enable_logs
     'enable_logs' => env('SENTRY_ENABLE_LOGS', false),
 
+    // Add the `sentry_logs` channel to LOG_STACK for structured logs in Sentry Logs.
+    // The separate `sentry` channel continues to send classic events and issues.
+
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#enable_metrics
     'enable_metrics' => env('SENTRY_ENABLE_METRICS', true),
 
