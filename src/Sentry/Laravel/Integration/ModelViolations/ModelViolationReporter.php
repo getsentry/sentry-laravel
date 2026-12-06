@@ -81,6 +81,7 @@ abstract class ModelViolationReporter
         $this->reportedViolations[get_class($model) . $property] = true;
     }
 
+    /** @param array<string, mixed>|null $origin */
     private function report(Model $model, string $property, $origin): void
     {
         SentrySdk::getCurrentHub()->withScope(function (Scope $scope) use ($model, $property, $origin) {
