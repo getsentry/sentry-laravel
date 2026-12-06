@@ -158,6 +158,9 @@ class ServiceProvider extends BaseServiceProvider
         return new ViewEngineDecorator($realEngine, $viewFactory);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getTracingConfig(): array
     {
         return $this->getUserConfig()['tracing'] ?? [];
