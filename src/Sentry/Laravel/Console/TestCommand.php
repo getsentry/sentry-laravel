@@ -79,7 +79,7 @@ class TestCommand extends Command
 
         $options = [
             'dsn' => $dsn,
-            'before_send' => static function (Event $event): ?Event {
+            'before_send' => static function (Event $event): Event {
                 foreach ($event->getExceptions() as $exception) {
                     $stacktrace = $exception->getStacktrace();
 
