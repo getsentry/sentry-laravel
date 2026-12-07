@@ -142,6 +142,31 @@ class ViewEngineDecoratorTest extends TestCase
         $this->assertSame(SpanStatus::internalError(), $spans[1]->getStatus());
     }
 
+    public function testExplicitlySetSpanStatusIsKeptWhenViewRenderingThrows(): void
+    {
+        $transaction = $this->startTransaction();
+
+        $throwingEngine = new class implements Engine {
+            public function get($path, array $data = []): string
+            {
+                SentrySdk::getCurrentHub()->getSpan()->setStatus(SpanStatus::notFound());
+
+                throw new RuntimeException('View rendering failed');
+            }
+        };
+
+        $decorator = new ViewEngineDecorator($throwingEngine, $this->app->make('view'));
+
+        try {
+            $decorator->get(self::STUBS_PATH . '/views/hello.blade.php');
+            $this->fail('Expected RuntimeException to be thrown.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('View rendering failed', $exception->getMessage());
+        }
+
+        $this->assertSame(SpanStatus::notFound(), $transaction->getSpanRecorder()->getSpans()[1]->getStatus());
+    }
+
     private function renderAndGetSpanDescription(View $view): ?string
     {
         $transaction = $this->startTransaction();

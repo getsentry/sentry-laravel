@@ -51,7 +51,10 @@ final class ViewEngineDecorator implements Engine
         try {
             return $this->engine->get($path, $data);
         } catch (Throwable $exception) {
-            $span->setStatus(SpanStatus::internalError());
+            // Keep a status that was set explicitly while the view was rendering
+            if ($span->getStatus() === null) {
+                $span->setStatus(SpanStatus::internalError());
+            }
 
             throw $exception;
         } finally {
