@@ -31,12 +31,6 @@ parameters:
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Console/PublishCommand.php
-
-		-
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
