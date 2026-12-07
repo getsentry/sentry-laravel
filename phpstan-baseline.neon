@@ -31,22 +31,10 @@ parameters:
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Console/PublishCommand.php
-
-		-
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Console/PublishCommand.php
-
-		-
-			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
 
 		-
 			message: '#^Method Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:133\:\:log\(\) has parameter \$message with no type specified\.$#'
@@ -1471,13 +1459,13 @@ parameters:
 			path: src/Sentry/Laravel/Integration.php
 
 		-
-			message: '#^Parameter \#1 \$string of function ltrim expects string, array\<string\>\|string\|null given\.$#'
+			message: '#^Parameter \#1 \$string of function ltrim expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Integration.php
 
 		-
-			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, array\<string\>\|string\|null given\.$#'
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Integration.php
@@ -1485,12 +1473,6 @@ parameters:
 		-
 			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:getViolationContext\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Integration/ModelViolations/ModelViolationReporter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:report\(\) has parameter \$origin with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sentry/Laravel/Integration/ModelViolations/ModelViolationReporter.php
 
@@ -1519,7 +1501,7 @@ parameters:
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
 		-
-			message: '#^Cannot access offset ''level'' on \(TIn of mixed\)\|TReturn of mixed\.$#'
+			message: '#^Cannot access offset ''logs'' on array\<mixed\>\|DateTimeImmutable\|int\|string\|null\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
@@ -1561,12 +1543,6 @@ parameters:
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
 		-
-			message: '#^Parameter \#1 \$record of method Monolog\\Handler\\AbstractProcessingHandler\:\:handle\(\) expects Monolog\\LogRecord, array\|ArrayAccess\|Monolog\\LogRecord given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Logs/LogsHandler.php
-
-		-
 			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1597,7 +1573,7 @@ parameters:
 			path: src/Sentry/Laravel/SentryHandler.php
 
 		-
-			message: '#^Cannot access offset ''level'' on \(TIn of mixed\)\|TReturn of mixed\.$#'
+			message: '#^Cannot access offset ''logs'' on array\<mixed\>\|DateTimeImmutable\|int\|string\|null\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/Sentry/Laravel/SentryHandler.php
@@ -1652,12 +1628,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$message of method Sentry\\State\\HubInterface\:\:captureMessage\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/SentryHandler.php
-
-		-
-			message: '#^Parameter \#1 \$record of method Monolog\\Handler\\AbstractProcessingHandler\:\:handle\(\) expects Monolog\\LogRecord, array\|ArrayAccess\|Monolog\\LogRecord given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/SentryHandler.php
@@ -1731,7 +1701,7 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var with type array\<class\-string\>\|\(callable\) is not subtype of native type array\.$#'
 			identifier: varTag.nativeType
-			count: 1
+			count: 2
 			path: src/Sentry/Laravel/ServiceProvider.php
 
 		-
@@ -1771,12 +1741,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__call\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1796,12 +1760,6 @@ parameters:
 
 		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:resolveEventOrigin\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/EventHandler.php
-
-		-
-			message: '#^Property Sentry\\Laravel\\Tracing\\EventHandler\:\:\$eventHandlerMap type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/Tracing/EventHandler.php
@@ -2042,12 +2000,6 @@ parameters:
 
 		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:bindEvents\(\) has parameter \$tracingConfig with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:getTracingConfig\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
