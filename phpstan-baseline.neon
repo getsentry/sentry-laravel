@@ -1747,12 +1747,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__call\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
