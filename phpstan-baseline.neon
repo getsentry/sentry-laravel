@@ -115,12 +115,6 @@ parameters:
 			path: src/Sentry/Laravel/EventHandler.php
 
 		-
-			message: '#^Property Sentry\\Laravel\\EventHandler\:\:\$eventHandlerMap type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
 			message: '#^Property Sentry\\Laravel\\EventHandler\:\:\$octaneEventHandlerMap type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
