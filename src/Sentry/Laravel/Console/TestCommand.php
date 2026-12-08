@@ -139,6 +139,9 @@ class TestCommand extends Command
                 $this->command = $command;
             }
 
+            /**
+             * @param string|\Stringable $message
+             */
             public function log($level, $message, array $context = []): void
             {
                 // Only show debug, info and notice messages in verbose mode
