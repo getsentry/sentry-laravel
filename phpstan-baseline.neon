@@ -1987,12 +1987,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:bindEvents\(\) has parameter \$tracingConfig with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
 			message: '#^Parameter \#1 \$engineResolver of closure expects Illuminate\\View\\Engines\\EngineResolver, mixed given\.$#'
 			identifier: argument.type
 			count: 1

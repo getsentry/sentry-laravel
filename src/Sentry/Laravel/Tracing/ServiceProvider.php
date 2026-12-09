@@ -80,6 +80,9 @@ class ServiceProvider extends BaseServiceProvider
         });
     }
 
+    /**
+     * @param array<string, mixed> $tracingConfig
+     */
     private function bindEvents(array $tracingConfig): void
     {
         $handler = new EventHandler($tracingConfig);
