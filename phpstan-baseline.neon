@@ -49,7 +49,7 @@ parameters:
 			path: src/Sentry/Laravel/Console/TestCommand.php
 
 		-
-			message: '#^Method Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:137\:\:log\(\) has parameter \$message with no type specified\.$#'
+			message: '#^Method Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:125\:\:log\(\) has parameter \$message with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sentry/Laravel/Console/TestCommand.php
@@ -73,7 +73,7 @@ parameters:
 			path: src/Sentry/Laravel/Console/TestCommand.php
 
 		-
-			message: '#^Property Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:137\:\:\$command has no type specified\.$#'
+			message: '#^Property Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:125\:\:\$command has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/Sentry/Laravel/Console/TestCommand.php
@@ -1531,13 +1531,13 @@ parameters:
 			path: src/Sentry/Laravel/Integration.php
 
 		-
-			message: '#^Parameter \#1 \$string of function ltrim expects string, array\<string\>\|string\|null given\.$#'
+			message: '#^Parameter \#1 \$string of function ltrim expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Integration.php
 
 		-
-			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, array\<string\>\|string\|null given\.$#'
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Integration.php
@@ -1585,7 +1585,7 @@ parameters:
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
 		-
-			message: '#^Cannot access offset ''level'' on \(TIn of mixed\)\|TReturn of mixed\.$#'
+			message: '#^Cannot access offset ''logs'' on array\<mixed\>\|DateTimeImmutable\|int\|string\|null\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
@@ -1627,12 +1627,6 @@ parameters:
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
 		-
-			message: '#^Parameter \#1 \$record of method Monolog\\Handler\\AbstractProcessingHandler\:\:handle\(\) expects Monolog\\LogRecord, array\|ArrayAccess\|Monolog\\LogRecord given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Logs/LogsHandler.php
-
-		-
 			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1663,7 +1657,7 @@ parameters:
 			path: src/Sentry/Laravel/SentryHandler.php
 
 		-
-			message: '#^Cannot access offset ''level'' on \(TIn of mixed\)\|TReturn of mixed\.$#'
+			message: '#^Cannot access offset ''logs'' on array\<mixed\>\|DateTimeImmutable\|int\|string\|null\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/Sentry/Laravel/SentryHandler.php
@@ -1724,12 +1718,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$message of method Sentry\\Laravel\\Sentry\:\:captureMessage\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/SentryHandler.php
-
-		-
-			message: '#^Parameter \#1 \$record of method Monolog\\Handler\\AbstractProcessingHandler\:\:handle\(\) expects Monolog\\LogRecord, array\|ArrayAccess\|Monolog\\LogRecord given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/SentryHandler.php
@@ -1797,7 +1785,7 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var with type array\<class\-string\>\|\(callable\) is not subtype of native type array\.$#'
 			identifier: varTag.nativeType
-			count: 1
+			count: 2
 			path: src/Sentry/Laravel/ServiceProvider.php
 
 		-
@@ -2077,7 +2065,7 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/Middleware.php
 
 		-
-			message: '#^Parameter \#3 \$headers of static method Sentry\\DataCollection\\HttpSpanDataCollector\:\:collectHeaders\(\) expects array\<array\<string\>\>, array\<string, list\<string\|null\>\> given\.$#'
+			message: '#^Parameter \#3 \$headers of static method Sentry\\DataCollection\\HttpSpanDataCollector\:\:collectHeaders\(\) expects array\<array\<string\>\>, array\<list\<string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Tracing/Middleware.php

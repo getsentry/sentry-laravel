@@ -121,20 +121,8 @@ class TestCommand extends Command
             ]);
         }
 
-        try {
-            $clientBuilder = ClientBuilder::create($options);
-        } catch (Exception $e) {
-            $this->error($e->getMessage());
-
-            return 1;
-        }
-
-        // Set the Laravel SDK identifier and version
-        $clientBuilder->setSdkIdentifier(Version::SDK_IDENTIFIER);
-        $clientBuilder->setSdkVersion(Version::SDK_VERSION);
-
         // We set a logger so we can surface errors thrown internally by the SDK
-        $clientBuilder->setLogger(new class($this) extends AbstractLogger {
+        $options['logger'] = new class($this) extends AbstractLogger {
             private $command;
 
             public function __construct(TestCommand $command)
@@ -155,7 +143,19 @@ class TestCommand extends Command
                     $this->command->logErrorMessageFromSDK($message);
                 }
             }
-        });
+        };
+
+        try {
+            $clientBuilder = ClientBuilder::create($options);
+        } catch (Exception $e) {
+            $this->error($e->getMessage());
+
+            return 1;
+        }
+
+        // Set the Laravel SDK identifier and version
+        $clientBuilder->setSdkIdentifier(Version::SDK_IDENTIFIER);
+        $clientBuilder->setSdkVersion(Version::SDK_VERSION);
 
         $client = $clientBuilder->getClient();
 

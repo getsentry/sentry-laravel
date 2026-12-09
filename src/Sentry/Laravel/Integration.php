@@ -18,7 +18,7 @@ use Sentry\Integration\IntegrationInterface;
 
 use function Sentry\addBreadcrumb;
 use function Sentry\captureException;
-use function Sentry\configureScope;
+use function Sentry\configureIsolationScope;
 use function Sentry\getBaggage;
 use function Sentry\getTraceparent;
 use function Sentry\metrics;
@@ -89,7 +89,7 @@ class Integration implements IntegrationInterface
             return;
         }
 
-        configureScope($callback);
+        configureIsolationScope($callback);
     }
 
     /**

@@ -30,7 +30,7 @@ use Throwable;
 use function Sentry\addBreadcrumb;
 use function Sentry\captureException;
 use function Sentry\captureMessage;
-use function Sentry\configureScope;
+use function Sentry\configureIsolationScope;
 
 class QueueIntegrationTest extends TestCase
 {
@@ -78,7 +78,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testDataSetBySyncJobStaysOnTheScopeOfTheDispatcher(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -125,7 +125,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testReportedExceptionOfSyncJobThatThrowsHasTheDataOfTheJob(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -150,7 +150,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testWorkerJobPopsItsScopeWhenProcessed(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -171,7 +171,7 @@ class QueueIntegrationTest extends TestCase
      */
     public function testExceptionOfWorkerJobIsReportedWithTheScopeOfTheJob(?callable $report): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -214,7 +214,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testScopeOfFailedWorkerJobIsKeptWhenASyncJobRunsWhileTheExceptionIsReported(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -236,7 +236,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testScopeOfFailedWorkerJobIsKeptWhenACommandRunsWhileTheExceptionIsReported(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -288,7 +288,7 @@ class QueueIntegrationTest extends TestCase
 
     public function testScopeOfFailedWorkerJobIsPoppedBeforeTheNextJobStarts(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('parent', 'yes');
         });
 
@@ -516,7 +516,7 @@ class QueueEventsTestJobThatSetsATagAndReports implements ShouldQueue
 {
     public function handle(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('job', 'yes');
         });
 
@@ -528,7 +528,7 @@ class QueueEventsTestJobThatSetsATagAndThrows implements ShouldQueue
 {
     public function handle(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('job', 'yes');
         });
 
@@ -542,7 +542,7 @@ class QueueEventsTestJobThatDispatchesAJobAndReports implements ShouldQueue
 {
     public function handle(): void
     {
-        configureScope(static function (IsolationScope $scope): void {
+        configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setTag('worker', 'yes');
         });
 

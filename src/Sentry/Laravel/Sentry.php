@@ -24,7 +24,7 @@ use function Sentry\captureEvent;
 use function Sentry\captureException;
 use function Sentry\captureLastError;
 use function Sentry\captureMessage;
-use function Sentry\configureScope;
+use function Sentry\configureIsolationScope;
 use function Sentry\startTransaction;
 use function Sentry\withIsolationScope;
 
@@ -101,7 +101,7 @@ class Sentry
 
     public function configureScope(callable $callback): void
     {
-        configureScope($callback);
+        configureIsolationScope($callback);
     }
 
     public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
