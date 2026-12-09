@@ -13,7 +13,7 @@ class IntegrationMetaTagTest extends TestCase
 
     protected function tearDown(): void
     {
-        \Sentry\configureScope(static function (IsolationScope $scope): void {
+        \Sentry\configureIsolationScope(static function (IsolationScope $scope): void {
             $scope->setSpan(null);
         });
 
@@ -84,7 +84,7 @@ class IntegrationMetaTagTest extends TestCase
         $span->shouldReceive('toTraceparent')->andReturn($traceparent)->zeroOrMoreTimes();
         $span->shouldReceive('toBaggage')->andReturn($baggage)->zeroOrMoreTimes();
 
-        \Sentry\configureScope(static function (IsolationScope $scope) use ($span): void {
+        \Sentry\configureIsolationScope(static function (IsolationScope $scope) use ($span): void {
             $scope->setSpan($span);
         });
     }

@@ -42,7 +42,7 @@ class ConsoleExceptionScopePropagationTest extends TestCase
                 ThrowConsoleExceptionCommand::class,
             ])
             ->withExceptions(function (Exceptions $exceptions): void {
-                \Sentry\configureScope(static function (IsolationScope $scope): void {
+                \Sentry\configureIsolationScope(static function (IsolationScope $scope): void {
                     $scope->setContext('Context name', [
                         'key' => 'value',
                     ]);

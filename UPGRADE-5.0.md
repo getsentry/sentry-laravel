@@ -48,10 +48,13 @@ Its state now lives in a global scope and an isolation scope.
 });
 
 // After (5.0)
-\Sentry\configureScope(function (\Sentry\State\IsolationScope $scope): void {
+\Sentry\configureIsolationScope(function (\Sentry\State\IsolationScope $scope): void {
     $scope->setTag('feature', 'checkout');
 });
 ```
+
+The `\Sentry\configureScope()` function was renamed to `\Sentry\configureIsolationScope()` in the PHP SDK.
+`configureScope()` on the `Sentry` facade, `app('sentry')` and `Integration::configureScope()` keeps working.
 
 The `\Sentry\withScope()` function was removed from the PHP SDK. Use `\Sentry\withIsolationScope()` instead. `withScope()`
 on the `Sentry` facade and `app('sentry')` keeps working:
