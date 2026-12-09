@@ -49,7 +49,7 @@ class EventHandler
     /**
      * Map Octane event handlers to events.
      *
-     * @var array
+     * @var array<class-string, string>
      */
     protected static $octaneEventHandlerMap = [
         Octane\RequestReceived::class => 'octaneRequestReceived',
