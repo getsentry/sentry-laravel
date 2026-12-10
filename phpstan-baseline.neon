@@ -1453,12 +1453,6 @@ parameters:
 			path: src/Sentry/Laravel/Integration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:getViolationContext\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Integration/ModelViolations/ModelViolationReporter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:resolveEventOrigin\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
