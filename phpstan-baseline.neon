@@ -1501,12 +1501,6 @@ parameters:
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
 		-
-			message: '#^PHPDoc tag @return with type Sentry\\Laravel\\SentryHandler is incompatible with native type Sentry\\Laravel\\Logs\\LogsHandler\.$#'
-			identifier: return.phpDocType
-			count: 1
-			path: src/Sentry/Laravel/Logs/LogsHandler.php
-
-		-
 			message: '#^Parameter \#1 \$level of static method Sentry\\Laravel\\Logs\\LogsHandler\:\:getSeverityFromLevel\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
