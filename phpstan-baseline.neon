@@ -85,12 +85,6 @@ parameters:
 			path: src/Sentry/Laravel/EventHandler.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\EventHandler\:\:__call\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\EventHandler\:\:__construct\(\) has parameter \$config with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
