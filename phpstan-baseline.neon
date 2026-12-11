@@ -151,12 +151,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:get\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:set\(\) has parameter \$value with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1

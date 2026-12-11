@@ -58,6 +58,9 @@ class AiSpanDataBag
         $this->setNonZero('gen_ai.usage.output_tokens.reasoning', $usage->reasoningTokens ?? null);
     }
 
+    /**
+     * @return mixed
+     */
     public function get(string $key)
     {
         return $this->data[$key] ?? null;
