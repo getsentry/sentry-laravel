@@ -171,6 +171,8 @@ class EventHandler
      *
      * @param string       $method
      * @param array<mixed> $arguments
+     *
+     * @return void
      */
     public function __call(string $method, array $arguments)
     {
