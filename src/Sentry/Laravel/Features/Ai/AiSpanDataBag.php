@@ -17,6 +17,9 @@ class AiSpanDataBag
         $this->data = $data;
     }
 
+    /**
+     * @param mixed $value
+     */
     public function set(string $key, $value): void
     {
         if ($value === null || $value === '' || $value === [] || $value === '[]' || $value === '{}') {
