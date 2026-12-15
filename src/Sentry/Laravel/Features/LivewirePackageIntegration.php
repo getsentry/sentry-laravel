@@ -88,6 +88,9 @@ class LivewirePackageIntegration extends Feature
         }
     }
 
+    /**
+     * @param array<mixed> $arguments
+     */
     public function handleComponentCall(Component $component, string $method, array $arguments): void
     {
         Integration::addBreadcrumb(new Breadcrumb(

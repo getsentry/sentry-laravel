@@ -55,6 +55,11 @@ final class ViewEngineDecorator implements Engine
         return $result;
     }
 
+    /**
+     * @param string $name
+     *
+     * @return mixed
+     */
     public function __call($name, $arguments)
     {
         return $this->engine->{$name}(...$arguments);

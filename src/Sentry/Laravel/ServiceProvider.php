@@ -48,6 +48,8 @@ class ServiceProvider extends BaseServiceProvider
         'integrations',
         // We have this setting to allow us to capture the .env LOG_LEVEL for the sentry_logs channel
         'logs_channel_level',
+        // Set by a coding agent once it has been through SETUP_CHECKLIST.md
+        'agent_setup_complete',
         // This config option is no longer in use but to prevent errors when upgrading we leave it here to be discarded
         'controllers_base_namespace',
     ];
@@ -77,6 +79,7 @@ class ServiceProvider extends BaseServiceProvider
         Features\ConsoleSchedulingIntegration::class,
         Features\AiIntegration::class,
         Features\ClassificationIntegration::class,
+        Features\AgentHintIntegration::class,
     ];
 
     /**

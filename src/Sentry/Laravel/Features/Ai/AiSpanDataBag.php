@@ -17,6 +17,9 @@ class AiSpanDataBag
         $this->data = $data;
     }
 
+    /**
+     * @param mixed $value
+     */
     public function set(string $key, $value): void
     {
         if ($value === null || $value === '' || $value === [] || $value === '[]' || $value === '{}') {
@@ -58,6 +61,9 @@ class AiSpanDataBag
         $this->setNonZero('gen_ai.usage.output_tokens.reasoning', $usage->reasoningTokens ?? null);
     }
 
+    /**
+     * @return mixed
+     */
     public function get(string $key)
     {
         return $this->data[$key] ?? null;

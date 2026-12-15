@@ -80,6 +80,9 @@ class ServiceProvider extends BaseServiceProvider
         });
     }
 
+    /**
+     * @param array<string, mixed> $tracingConfig
+     */
     private function bindEvents(array $tracingConfig): void
     {
         $handler = new EventHandler($tracingConfig);
@@ -94,6 +97,9 @@ class ServiceProvider extends BaseServiceProvider
         }
     }
 
+    /**
+     * @param array<string, mixed> $tracingConfig
+     */
     private function bindViewEngine($tracingConfig): void
     {
         if (($tracingConfig['views'] ?? true) !== true) {
@@ -155,6 +161,9 @@ class ServiceProvider extends BaseServiceProvider
         return new ViewEngineDecorator($realEngine, $viewFactory);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getTracingConfig(): array
     {
         return $this->getUserConfig()['tracing'] ?? [];

@@ -47,6 +47,9 @@ class ConsoleSchedulingIntegration extends Feature
      */
     private $checkInStore = [];
 
+    /**
+     * @var bool Whether scheduled task check-ins should be sent.
+     */
     private $shouldHandleCheckIn = false;
 
     /**
@@ -265,6 +268,9 @@ class ConsoleSchedulingIntegration extends Feature
         }
     }
 
+    /**
+     * @param array<string> $excluded
+     */
     private function isExcluded(SchedulingEvent $task, string $slug, array $excluded): bool
     {
         foreach ([$slug, $this->getCommandNameForScheduled($task), $task->description] as $name) {
