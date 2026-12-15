@@ -59,6 +59,7 @@ abstract class ModelViolationReporter
         }
     }
 
+    /** @return array<string, mixed> */
     abstract protected function getViolationContext(Model $model, string $property): array;
 
     abstract protected function getViolationException(Model $model, string $property): Exception;

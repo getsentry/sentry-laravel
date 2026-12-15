@@ -133,7 +133,9 @@ class EventHandler
      * Pass through the event and capture any errors.
      *
      * @param string $method
-     * @param array $arguments
+     * @param array<mixed> $arguments
+     *
+     * @return void
      */
     public function __call(string $method, array $arguments)
     {

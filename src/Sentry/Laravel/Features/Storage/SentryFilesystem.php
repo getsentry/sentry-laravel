@@ -8,6 +8,9 @@ class SentryFilesystem implements Filesystem
 {
     use FilesystemDecorator;
 
+    /**
+     * @param array<string, mixed> $defaultData
+     */
     public function __construct(Filesystem $filesystem, array $defaultData, bool $recordSpans, bool $recordBreadcrumbs)
     {
         $this->filesystem = $filesystem;

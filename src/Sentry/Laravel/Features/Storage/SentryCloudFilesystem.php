@@ -8,6 +8,9 @@ class SentryCloudFilesystem implements Cloud
 {
     use CloudFilesystemDecorator;
 
+    /**
+     * @param array<string, mixed> $defaultData
+     */
     public function __construct(Cloud $filesystem, array $defaultData, bool $recordSpans, bool $recordBreadcrumbs)
     {
         $this->filesystem = $filesystem;
