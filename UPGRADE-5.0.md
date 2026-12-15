@@ -33,7 +33,7 @@ Its state now lives in a global scope and an isolation scope.
   - `addBreadcrumb()` returns `void` instead of `bool`.
   - `pushScope()` returns the pushed `Sentry\State\IsolationScope`.
   - `setSpan()` returns the `Sentry` instance.
-- `Sentry` adds `getGlobalScope()`, `getIsolationScope()` and `withIsolationScope()`.
+- `Sentry` adds `getGlobalScope()`, `getIsolationScope()`, `withIsolationScope()` and `configureIsolationScope()`.
 
 ### Scope callbacks receive an `IsolationScope`
 
@@ -54,7 +54,8 @@ Its state now lives in a global scope and an isolation scope.
 ```
 
 The `\Sentry\configureScope()` function was renamed to `\Sentry\configureIsolationScope()` in the PHP SDK.
-`configureScope()` on the `Sentry` facade, `app('sentry')` and `Integration::configureScope()` keeps working.
+`configureScope()` on the `Sentry` facade, `app('sentry')` and `Integration::configureScope()` keeps working, and
+`Sentry` also provides `configureIsolationScope()`.
 
 The `\Sentry\withScope()` function was removed from the PHP SDK. Use `\Sentry\withIsolationScope()` instead. `withScope()`
 on the `Sentry` facade and `app('sentry')` keeps working:

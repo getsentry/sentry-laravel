@@ -104,6 +104,11 @@ class Sentry
         configureIsolationScope($callback);
     }
 
+    public function configureIsolationScope(callable $callback): void
+    {
+        configureIsolationScope($callback);
+    }
+
     public function captureMessage(string $message, ?Severity $level = null, ?EventHint $hint = null): ?EventId
     {
         return captureMessage($message, $level, $hint);
