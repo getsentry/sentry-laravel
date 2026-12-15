@@ -13,7 +13,7 @@ Settings live in `config/sentry.php`, which reads `.env`. If the file isn't ther
 Turn these on unless the user asked you not to. Sentry links errors, traces and logs, so an error shows the request that caused it and the logs around it. Traces and logs count against the project's quota, and logs can hold user data, so tell the user what you turned on.
 
 - **Tracing.** Shows which request caused an error and where the time went. Requests, queue jobs, database queries and more are traced automatically once a rate is set. Set `traces_sample_rate` by environment: `1.0` locally, so you can see a trace when you verify, and a low rate in production (`0.1` is a common start) unless the project already has one. Don't default it to `0` or leave it unset: both send no traces at all.
-- **Logs.** Add the `sentry_logs` channel to the app's log stack. The SDK registers the channel by itself. If `config/logging.php` reads `LOG_STACK`, set `LOG_STACK=single,sentry_logs` in `.env`, with the channels the app already uses first. If it doesn't, add `'sentry_logs'` to the `channels` of the `stack` channel there. Also set `SENTRY_ENABLE_LOGS=true`. If the app logs a lot, or its info logs can hold user data, send only warnings and errors with `SENTRY_LOG_LEVEL=warning`. To change or drop a log before it is sent, set `before_send_log` in `config/sentry.php` to a callable that gets each log and returns it, or `null` to drop it. Use a `[SomeClass::class, 'method']` callable, not a closure, so `php artisan config:cache` still works. The app's logs then show up next to the errors they belong to.
+- **Logs.** Add the `sentry_logs` channel to the app's log stack. The SDK registers the channel by itself. If `config/logging.php` reads `LOG_STACK`, set `LOG_STACK=single,sentry_logs` in `.env`, with the channels the app already uses first. If it doesn't, add `'sentry_logs'` to the `channels` of the `stack` channel there. If the app logs a lot, or its info logs can hold user data, send only warnings and errors with `SENTRY_LOG_LEVEL=warning`. To change or drop a log before it is sent, set `before_send_log` in `config/sentry.php` to a callable that gets each log and returns it, or `null` to drop it. Use a `[SomeClass::class, 'method']` callable, not a closure, so `php artisan config:cache` still works. The app's logs then show up next to the errors they belong to.
 - **Environment and release.** The environment is the Laravel environment (`APP_ENV`) unless `SENTRY_ENVIRONMENT` is set, so production issues are already separate from local ones. The SDK doesn't read the release from git, so set `SENTRY_RELEASE` at deploy time, so you can see which deploy caused an issue.
 
 ```php
@@ -24,7 +24,6 @@ Turn these on unless the user asked you not to. Sentry links errors, traces and 
 ```ini
 # .env
 SENTRY_LARAVEL_DSN=...
-SENTRY_ENABLE_LOGS=true
 LOG_STACK=single,sentry_logs
 ```
 
