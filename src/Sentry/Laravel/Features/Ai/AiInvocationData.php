@@ -41,6 +41,9 @@ class AiInvocationData
      */
     public $activeChatSpan = null;
 
+    /** @var string|null Formatted input for the current model step, including retries. */
+    public $stepInput;
+
     /**
      * @var list<Span>
      */
