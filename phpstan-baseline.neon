@@ -415,18 +415,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:append\(\) has parameter \$separator with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -463,19 +451,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
@@ -637,18 +613,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:append\(\) has parameter \$separator with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -685,19 +649,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
@@ -847,18 +799,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:append\(\) should return bool but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -919,19 +859,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
@@ -1111,18 +1039,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:append\(\) should return bool but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -1183,19 +1099,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
