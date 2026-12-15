@@ -37,12 +37,6 @@ parameters:
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
 			message: '#^Part \$level \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
