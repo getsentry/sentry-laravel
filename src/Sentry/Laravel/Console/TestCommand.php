@@ -83,7 +83,7 @@ class TestCommand extends Command
 
         $options = [
             'dsn' => $dsn,
-            'before_send' => static function (Event $event): ?Event {
+            'before_send' => static function (Event $event): Event {
                 foreach ($event->getExceptions() as $exception) {
                     $stacktrace = $exception->getStacktrace();
 
@@ -92,7 +92,9 @@ class TestCommand extends Command
                     }
 
                     foreach ($stacktrace->getFrames() as $frame) {
-                        if (str_starts_with($frame->getAbsoluteFilePath(), __DIR__)) {
+                        $absoluteFilePath = $frame->getAbsoluteFilePath();
+
+                        if ($absoluteFilePath !== null && str_starts_with($absoluteFilePath, __DIR__)) {
                             $frame->setIsInApp(true);
                         }
                     }
@@ -123,6 +125,7 @@ class TestCommand extends Command
 
         // We set a logger so we can surface errors thrown internally by the SDK
         $options['logger'] = new class($this) extends AbstractLogger {
+            /** @var TestCommand */
             private $command;
 
             public function __construct(TestCommand $command)
@@ -130,6 +133,9 @@ class TestCommand extends Command
                 $this->command = $command;
             }
 
+            /**
+             * @param string|\Stringable $message
+             */
             public function log($level, $message, array $context = []): void
             {
                 // Only show debug, info and notice messages in verbose mode
@@ -230,6 +236,8 @@ class TestCommand extends Command
 
     /**
      * Generate an example exception to send to Sentry.
+     *
+     * @param array<string, mixed> $arg
      */
     protected function generateTestException(string $command, array $arg): Exception
     {

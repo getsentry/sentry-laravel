@@ -61,6 +61,7 @@ abstract class ModelViolationReporter
         }
     }
 
+    /** @return array<string, mixed> */
     abstract protected function getViolationContext(Model $model, string $property): array;
 
     abstract protected function getViolationException(Model $model, string $property): Exception;
@@ -83,6 +84,7 @@ abstract class ModelViolationReporter
         $this->reportedViolations[get_class($model) . $property] = true;
     }
 
+    /** @param array<string, mixed>|null $origin */
     private function report(Model $model, string $property, $origin): void
     {
         withIsolationScope(function (IsolationScope $scope) use ($model, $property, $origin) {

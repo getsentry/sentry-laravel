@@ -27,7 +27,7 @@ class EventHandler
     /**
      * Map event handlers to events.
      *
-     * @var array
+     * @var array<class-string, string>
      */
     protected static $eventHandlerMap = [
         LogEvents\MessageLogged::class => 'messageLogged',
@@ -48,7 +48,7 @@ class EventHandler
     /**
      * Map Octane event handlers to events.
      *
-     * @var array
+     * @var array<class-string, string>
      */
     protected static $octaneEventHandlerMap = [
         Octane\RequestReceived::class => 'octaneRequestReceived',
@@ -160,8 +160,10 @@ class EventHandler
     /**
      * Pass through the event and capture any errors.
      *
-     * @param string $method
-     * @param array  $arguments
+     * @param string       $method
+     * @param array<mixed> $arguments
+     *
+     * @return void
      */
     public function __call(string $method, array $arguments)
     {

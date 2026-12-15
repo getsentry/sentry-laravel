@@ -23,7 +23,7 @@ class EventHandler
     /**
      * Map event handlers to events.
      *
-     * @var array
+     * @var array<class-string, string>
      */
     protected static $eventHandlerMap = [
         RoutingEvents\RouteMatched::class => 'routeMatched',
@@ -124,7 +124,9 @@ class EventHandler
      * Pass through the event and capture any errors.
      *
      * @param string $method
-     * @param array $arguments
+     * @param array<mixed> $arguments
+     *
+     * @return void
      */
     public function __call(string $method, array $arguments)
     {

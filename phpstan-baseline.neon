@@ -31,50 +31,14 @@ parameters:
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Console/PublishCommand.php
-
-		-
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
-			message: '#^Method Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:125\:\:log\(\) has parameter \$message with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Console\\TestCommand\:\:generateTestException\(\) has parameter \$arg with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
 			message: '#^Part \$level \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
-			message: '#^Property Psr\\Log\\AbstractLogger@anonymous/Sentry/Laravel/Console/TestCommand\.php\:125\:\:\$command has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Sentry/Laravel/Console/TestCommand.php
 
@@ -109,18 +73,6 @@ parameters:
 			path: src/Sentry/Laravel/EventHandler.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\EventHandler\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\EventHandler\:\:__call\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\EventHandler\:\:__construct\(\) has parameter \$config with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -134,18 +86,6 @@ parameters:
 
 		-
 			message: '#^Property Sentry\\Laravel\\EventHandler\:\:\$authEventHandlerMap type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
-			message: '#^Property Sentry\\Laravel\\EventHandler\:\:\$eventHandlerMap type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/EventHandler.php
-
-		-
-			message: '#^Property Sentry\\Laravel\\EventHandler\:\:\$octaneEventHandlerMap type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/EventHandler.php
@@ -189,18 +129,6 @@ parameters:
 		-
 			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:__construct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:get\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:set\(\) has parameter \$value with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
 
@@ -337,18 +265,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/CacheIntegration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Classification\\ClassificationMessageFormatter\:\:withConfidence\(\) has parameter \$formatted with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Classification/ClassificationMessageFormatter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Classification\\ClassificationMessageFormatter\:\:withConfidence\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Classification/ClassificationMessageFormatter.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Console\\Scheduling\\Event\:\:sentryMonitor\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -361,12 +277,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\ConsoleSchedulingIntegration\:\:isExcluded\(\) has parameter \$excluded with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -375,12 +285,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
-
-		-
-			message: '#^Property Sentry\\Laravel\\Features\\ConsoleSchedulingIntegration\:\:\$shouldHandleCheckIn has no type specified\.$#'
-			identifier: missingType.property
 			count: 1
 			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
 
@@ -397,20 +301,8 @@ parameters:
 			path: src/Sentry/Laravel/Features/Feature.php
 
 		-
-			message: '#^Constant Sentry\\Laravel\\Features\\FolioPackageIntegration\:\:FEATURE_KEY is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Sentry/Laravel/Features/FolioPackageIntegration.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\Http\\Client\\Factory and ''globalRequestMiddle…'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Sentry/Laravel/Features/HttpClientIntegration.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\HttpClientIntegration\:\:attachTracingHeadersToRequest\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sentry/Laravel/Features/HttpClientIntegration.php
 
@@ -423,12 +315,6 @@ parameters:
 		-
 			message: '#^Access to property \$updates on an unknown class Livewire\\Request\.$#'
 			identifier: class.notFound
-			count: 1
-			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\LivewirePackageIntegration\:\:handleComponentCall\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
 
@@ -469,18 +355,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/NotificationsIntegration.php
 
 		-
-			message: '#^Constant Sentry\\Laravel\\Features\\PennantPackageIntegration\:\:FEATURE_KEY is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Sentry/Laravel/Features/PennantPackageIntegration.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\PennantPackageIntegration\:\:handleFeatureRetrieved\(\) has parameter \$feature with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Features/PennantPackageIntegration.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''resolveName'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -513,24 +387,6 @@ parameters:
 		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:__call\(\) has parameter \$name with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:__construct\(\) has parameter \$defaultData with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
 
@@ -571,19 +427,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
@@ -745,24 +589,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:__construct\(\) has parameter \$defaultData with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:append\(\) has parameter \$separator with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -799,19 +625,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
@@ -961,18 +775,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:append\(\) should return bool but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -1033,19 +835,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystemAdapter\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryFilesystemAdapter.php
@@ -1225,18 +1015,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:allDirectories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:allFiles\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:append\(\) should return bool but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -1297,19 +1075,7 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:directories\(\) should return array\<string\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:exists\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:files\(\) should return array\<string\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
@@ -1477,18 +1243,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Http\\FlushEventsMiddleware\:\:handle\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Http/FlushEventsMiddleware.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Http\\FlushEventsMiddleware\:\:terminate\(\) has parameter \$response with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Http/FlushEventsMiddleware.php
-
-		-
 			message: '#^Parameter \#1 \$request of method Sentry\\Laravel\\Http\\LaravelRequestFetcher\:\:withoutParsedBodyForNonFormRequests\(\) expects Psr\\Http\\Message\\ServerRequestInterface, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1499,12 +1253,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Http/SensitiveCookieFilter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Http\\SetRequestMiddleware\:\:handle\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Http/SetRequestMiddleware.php
 
 		-
 			message: '#^Method Sentry\\Laravel\\Integration\:\:extractNameAndSourceForLumenRoute\(\) has parameter \$routeData with no value type specified in iterable type array\.$#'
@@ -1541,24 +1289,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Integration.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\MissingAttributeModelViolationReporter\:\:getViolationContext\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Integration/ModelViolations/MissingAttributeModelViolationReporter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:getViolationContext\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Integration/ModelViolations/ModelViolationReporter.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:report\(\) has parameter \$origin with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Integration/ModelViolations/ModelViolationReporter.php
 
 		-
 			message: '#^Method Sentry\\Laravel\\Integration\\ModelViolations\\ModelViolationReporter\:\:resolveEventOrigin\(\) return type has no value type specified in iterable type array\.$#'
@@ -1611,12 +1341,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: src/Sentry/Laravel/Logs/LogsHandler.php
-
-		-
-			message: '#^PHPDoc tag @return with type Sentry\\Laravel\\SentryHandler is incompatible with native type Sentry\\Laravel\\Logs\\LogsHandler\.$#'
-			identifier: return.phpDocType
 			count: 1
 			path: src/Sentry/Laravel/Logs/LogsHandler.php
 
@@ -1677,12 +1401,6 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
-			count: 1
-			path: src/Sentry/Laravel/SentryHandler.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\SentryHandler\:\:consumeContextAndApplyToScope\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/SentryHandler.php
 
@@ -1825,24 +1543,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
 
 		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Tracing/EventHandler.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__call\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/EventHandler.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__construct\(\) has parameter \$config with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1850,12 +1550,6 @@ parameters:
 
 		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:resolveEventOrigin\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/EventHandler.php
-
-		-
-			message: '#^Property Sentry\\Laravel\\Tracing\\EventHandler\:\:\$eventHandlerMap type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/Tracing/EventHandler.php
@@ -2095,43 +1789,13 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:bindEvents\(\) has parameter \$tracingConfig with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:bindViewEngine\(\) has parameter \$tracingConfig with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ServiceProvider\:\:getTracingConfig\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
 			message: '#^Parameter \#1 \$engineResolver of closure expects Illuminate\\View\\Engines\\EngineResolver, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ViewEngineDecorator\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ViewEngineDecorator.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\ViewEngineDecorator\:\:__call\(\) has parameter \$arguments with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ViewEngineDecorator.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Tracing\\ViewEngineDecorator\:\:__call\(\) has parameter \$name with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sentry/Laravel/Tracing/ViewEngineDecorator.php

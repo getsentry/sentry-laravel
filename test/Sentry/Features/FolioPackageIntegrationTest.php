@@ -46,6 +46,9 @@ class FolioPackageIntegrationTest extends TestCase
             // This is done to prevent noise from the database queries in the breadcrumbs
             $config->set('sentry.breadcrumbs.sql_queries', false);
 
+            // This is done to prevent noise from framework deprecation logs in the breadcrumbs
+            $config->set('sentry.breadcrumbs.logs', false);
+
             $config->set('database.default', 'inmemory');
             $config->set('database.connections.inmemory', [
                 'driver' => 'sqlite',
