@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Laravel AI classification spans now use `gen_ai.decide` and the operation name `decide`. Include both `gen_ai.evaluate` and `gen_ai.decide` in saved queries, dashboards and alerts while older data is in range. The `gen_ai_evaluate` configuration key and `SENTRY_TRACE_GEN_AI_EVALUATE_ENABLED` setting are unchanged.
+
 ## 4.31.0
 
 The Sentry SDK team is happy to announce the immediate availability of Sentry Laravel SDK v4.31.0.

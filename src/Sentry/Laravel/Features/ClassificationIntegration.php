@@ -71,7 +71,7 @@ class ClassificationIntegration extends Feature
         }
 
         $data = new AiSpanDataBag([
-            'gen_ai.operation.name' => 'evaluate',
+            'gen_ai.operation.name' => 'decide',
             'gen_ai.request.model' => $event->model,
             'gen_ai.provider.name' => $event->provider->name(),
         ]);
@@ -82,10 +82,10 @@ class ClassificationIntegration extends Feature
 
         $span = $parentSpan->startChild(
             SpanContext::make()
-                ->setOp('gen_ai.evaluate')
+                ->setOp('gen_ai.decide')
                 ->setData($data->toArray())
                 ->setOrigin('auto.ai.laravel')
-                ->setDescription('evaluate ' . $event->model)
+                ->setDescription('decide ' . $event->model)
         );
 
         $this->container()->make(AiIntegration::class)->attachSpanToConversation($span);

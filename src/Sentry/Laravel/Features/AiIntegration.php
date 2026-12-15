@@ -266,9 +266,9 @@ class AiIntegration extends Feature
             return;
         }
 
-        // Requests sent by a classification belong to its `gen_ai.evaluate` span, even if the agent's provider shares the host
+        // Requests sent by a classification belong to its `gen_ai.decide` span, even if the agent's provider shares the host
         $currentSpan = SentrySdk::getCurrentHub()->getSpan();
-        if ($currentSpan !== null && $currentSpan->getOp() === 'gen_ai.evaluate') {
+        if ($currentSpan !== null && $currentSpan->getOp() === 'gen_ai.decide') {
             return;
         }
 

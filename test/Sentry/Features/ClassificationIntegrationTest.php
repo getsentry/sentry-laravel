@@ -66,7 +66,7 @@ class ClassificationIntegrationTest extends TestCase
         return array_merge(parent::getPackageProviders($app), [AiServiceProvider::class]);
     }
 
-    public function testEvaluateSpanIsRecorded(): void
+    public function testDecisionSpanIsRecorded(): void
     {
         $transaction = $this->startTransaction();
 
@@ -75,14 +75,14 @@ class ClassificationIntegrationTest extends TestCase
         $span = $this->findEvaluateSpan($transaction);
 
         $this->assertNotNull($span);
-        $this->assertSame('evaluate jev-latest', $span->getDescription());
+        $this->assertSame('decide jev-latest', $span->getDescription());
         $this->assertSame('auto.ai.laravel', $span->getOrigin());
         $this->assertSame($transaction->getSpanId(), $span->getParentSpanId());
         $this->assertEquals(SpanStatus::ok(), $span->getStatus());
         $this->assertNotNull($span->getEndTimestamp());
 
         $data = $span->getData();
-        $this->assertSame('evaluate', $data['gen_ai.operation.name']);
+        $this->assertSame('decide', $data['gen_ai.operation.name']);
         $this->assertSame('typesafe', $data['gen_ai.provider.name']);
         $this->assertSame('jev-latest', $data['gen_ai.request.model']);
         $this->assertSame('jev-1.13.0', $data['gen_ai.response.model']);
@@ -100,7 +100,7 @@ class ClassificationIntegrationTest extends TestCase
 
         $span = $this->findEvaluateSpan($transaction);
 
-        $this->assertSame('evaluate jev-latest', $span->getDescription());
+        $this->assertSame('decide jev-latest', $span->getDescription());
         $this->assertSame('jev-latest', $span->getData()['gen_ai.request.model']);
     }
 
@@ -113,7 +113,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame($transaction, $this->getSentryHubFromContainer()->getSpan());
     }
 
-    public function testEvaluateSpanIsNestedUnderTheCurrentSpan(): void
+    public function testDecisionSpanIsNestedUnderTheCurrentSpan(): void
     {
         $transaction = $this->startTransaction();
         $toolSpan = $transaction->startChild(SpanContext::make()->setOp('gen_ai.execute_tool'));
@@ -125,7 +125,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame($toolSpan, $this->getSentryHubFromContainer()->getSpan());
     }
 
-    public function testHttpClientSpanIsNestedUnderEvaluateSpan(): void
+    public function testHttpClientSpanIsNestedUnderDecisionSpan(): void
     {
         $this->resetApplicationWithConfig([
             'sentry.tracing.http_client_requests' => true,
@@ -168,7 +168,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertNull($this->getSentryHubFromContainer()->getSpan());
     }
 
-    public function testEvaluateSpanCanBeDisabled(): void
+    public function testDecisionSpanCanBeDisabled(): void
     {
         $this->resetApplicationWithConfig([
             'sentry.tracing.gen_ai_evaluate' => false,
@@ -181,7 +181,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertNull($this->findEvaluateSpan($transaction));
     }
 
-    public function testEvaluateSpanIsDisabledWithGenAiTracing(): void
+    public function testDecisionSpanIsDisabledWithGenAiTracing(): void
     {
         $this->resetApplicationWithConfig([
             'sentry.tracing.gen_ai' => false,
@@ -402,7 +402,7 @@ class ClassificationIntegrationTest extends TestCase
             self::TYPESAFE_URL => Http::response($this->typeSafeResponse()),
         ]);
 
-        // Runs after our listener, so its request is sent while the evaluate span is current
+        // Runs after our listener, so its request is sent while the decision span is current
         $this->app['events']->listen(Classifying::class, function (): void {
             Http::post('https://hooks.example.test/classifying');
         });
@@ -471,7 +471,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame($toolSpan, $this->getSentryHubFromContainer()->getSpan());
     }
 
-    public function testEvaluateSpanInsideAnAgentGetsTheNewConversationId(): void
+    public function testDecisionSpanInsideAnAgentGetsTheNewConversationId(): void
     {
         $transaction = $this->startTransaction();
 
@@ -482,7 +482,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame('conv-new', $this->findEvaluateSpan($transaction)->getData()['gen_ai.conversation.id']);
     }
 
-    public function testEvaluateSpanInsideAFailedAgentGetsTheConversationId(): void
+    public function testDecisionSpanInsideAFailedAgentGetsTheConversationId(): void
     {
         $transaction = $this->startTransaction();
 
@@ -497,7 +497,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame('conv-failed', $this->findEvaluateSpan($transaction)->getData()['gen_ai.conversation.id']);
     }
 
-    public function testEvaluateSpanAfterAnAgentGetsTheLatestConversationId(): void
+    public function testDecisionSpanAfterAnAgentGetsTheLatestConversationId(): void
     {
         $transaction = $this->startTransaction();
 
@@ -513,7 +513,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertSame('conv-second', $evaluateSpans[1]->getData()['gen_ai.conversation.id']);
     }
 
-    public function testEvaluateSpanGetsAManuallySetConversationId(): void
+    public function testDecisionSpanGetsAManuallySetConversationId(): void
     {
         $transaction = $this->startTransaction();
 
@@ -529,7 +529,7 @@ class ClassificationIntegrationTest extends TestCase
         $this->assertArrayNotHasKey('gen_ai.conversation.id', $evaluateSpans[1]->getData());
     }
 
-    public function testEvaluateSpanInAnotherTraceHasNoConversationId(): void
+    public function testDecisionSpanInAnotherTraceHasNoConversationId(): void
     {
         $this->startTransaction();
         $this->promptAgent($this->conversationalAgent()->continue('conv-first', new \stdClass()));
@@ -913,7 +913,7 @@ class ClassificationIntegrationTest extends TestCase
 
     private function findEvaluateSpan(Transaction $transaction): ?Span
     {
-        return $this->findSpanByOp($transaction, 'gen_ai.evaluate');
+        return $this->findSpanByOp($transaction, 'gen_ai.decide');
     }
 
     /**
@@ -922,7 +922,7 @@ class ClassificationIntegrationTest extends TestCase
     private function findEvaluateSpans(Transaction $transaction): array
     {
         return array_values(array_filter($transaction->getSpanRecorder()->getSpans(), function (Span $span): bool {
-            return $span->getOp() === 'gen_ai.evaluate';
+            return $span->getOp() === 'gen_ai.decide';
         }));
     }
 
