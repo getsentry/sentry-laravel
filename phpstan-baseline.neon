@@ -133,12 +133,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:setIfNotExists\(\) has parameter \$value with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
