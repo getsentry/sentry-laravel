@@ -428,10 +428,151 @@ class CacheIntegrationTest extends TestCase
         $this->assertArrayNotHasKey('db.redis.parameters', $span->getData());
     }
 
-    private function executeRedisCommandAndReturnSpan(): Span
+    public function testRedisQueueClassJobPayloadsAreFiltered(): void
     {
-        return $this->executeAndReturnMostRecentSpan(function () {
-            $this->dispatchLaravelEvent(new CommandExecuted('set', ['foo', 'bar'], 1.0, Mockery::mock(Connection::class, [
+        $script = "redis.call('rpush', KEYS[1], ARGV[1])\nredis.call('rpush', KEYS[2], 1)";
+        $payload = json_encode([
+            'uuid' => '9c348bad',
+            'displayName' => 'App\\Jobs\\SendInvoice',
+            'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+            'data' => [
+                'commandName' => 'App\\Jobs\\SendInvoice',
+                'command' => 'a:2:{s:7:"orderId";i:5496;s:8:"password";s:7:"hunter2";}',
+            ],
+        ]);
+
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+            'sentry.data_collection' => [
+                'database_query_data' => true,
+                'queues' => true,
+            ],
+        ]);
+
+        // PhpRedis EVAL format
+        $phpRedisEvalSpan = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            ['queues:default', 'queues:default:notify', $payload],
+            2,
+        ]);
+
+        $this->assertSame(
+            [$script, ['queues:default', 'queues:default:notify', '[Filtered]'], 2],
+            $phpRedisEvalSpan->getData()['db.redis.parameters']
+        );
+
+        // Predis EVAL format
+        $predisEvalSpan = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            2,
+            'queues:default',
+            'queues:default:notify',
+            $payload,
+        ]);
+
+        $this->assertSame(
+            [$script, 2, 'queues:default', 'queues:default:notify', '[Filtered]'],
+            $predisEvalSpan->getData()['db.redis.parameters']
+        );
+
+        // ZREM deleteReserved
+        $zremSpan = $this->executeRedisCommandAndReturnSpan('zrem', ['queues:default:reserved', $payload]);
+
+        $this->assertSame(['queues:default:reserved', '[Filtered]'], $zremSpan->getData()['db.redis.parameters']);
+    }
+
+    public function testRedisArrayJobPayloadRespectsQueuesOptionAndDenyList(): void
+    {
+        $script = "redis.call('rpush', KEYS[1], ARGV[1])\nredis.call('rpush', KEYS[2], 1)";
+        $payload = json_encode([
+            'uuid' => '9c348bad',
+            'displayName' => 'App\\Jobs\\SendInvoice@handle',
+            'job' => 'App\\Jobs\\SendInvoice@handle',
+            'data' => [
+                'orderId' => 5496,
+                'password' => 'hunter2',
+            ],
+        ]);
+
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+            'sentry.data_collection' => [
+                'database_query_data' => true,
+                'queues' => false,
+            ],
+        ]);
+
+        $spanWhenQueuesOff = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            ['queues:default', 'queues:default:notify', $payload],
+            2,
+        ]);
+
+        $this->assertSame(
+            [$script, ['queues:default', 'queues:default:notify', '[Filtered]'], 2],
+            $spanWhenQueuesOff->getData()['db.redis.parameters']
+        );
+
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+            'sentry.data_collection' => [
+                'database_query_data' => true,
+                'queues' => true,
+            ],
+        ]);
+
+        $spanWhenQueuesOn = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            ['queues:default', 'queues:default:notify', $payload],
+            2,
+        ]);
+
+        $recordedPayload = json_decode($spanWhenQueuesOn->getData()['db.redis.parameters'][1][2], true);
+
+        $this->assertSame(5496, $recordedPayload['data']['orderId']);
+        $this->assertSame('[Filtered]', $recordedPayload['data']['password']);
+    }
+
+    public function testRedisSensitiveKeyValuesAndAuthAreFiltered(): void
+    {
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+        ]);
+
+        $setexSpan = $this->executeRedisCommandAndReturnSpan('setex', [
+            'cache:session-of-account-7',
+            600,
+            'a:2:{s:9:"api_token";s:14:"canary-command";s:8:"password";s:7:"hunter2";}',
+        ]);
+
+        $this->assertSame(
+            ['cache:session-of-account-7', 600, '[Filtered]'],
+            $setexSpan->getData()['db.redis.parameters']
+        );
+
+        $hmsetSpan = $this->executeRedisCommandAndReturnSpan('hmset', [
+            'user:1',
+            ['password' => 'hunter2', 'name' => 'Alice'],
+        ]);
+
+        $this->assertSame(
+            ['user:1', ['password' => '[Filtered]', 'name' => 'Alice']],
+            $hmsetSpan->getData()['db.redis.parameters']
+        );
+
+        $authSpan = $this->executeRedisCommandAndReturnSpan('auth', ['default', 'super-secret-password']);
+
+        $this->assertSame('AUTH', $authSpan->getDescription());
+        $this->assertSame(['[Filtered]', '[Filtered]'], $authSpan->getData()['db.redis.parameters']);
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     */
+    private function executeRedisCommandAndReturnSpan(string $command = 'set', array $parameters = ['foo', 'bar']): Span
+    {
+        return $this->executeAndReturnMostRecentSpan(function () use ($command, $parameters) {
+            $this->dispatchLaravelEvent(new CommandExecuted($command, $parameters, 1.0, Mockery::mock(Connection::class, [
                 'getName' => 'default',
             ])));
         });
