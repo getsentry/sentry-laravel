@@ -552,18 +552,47 @@ class CacheIntegrationTest extends TestCase
 
         $hmsetSpan = $this->executeRedisCommandAndReturnSpan('hmset', [
             'user:1',
-            ['password' => 'hunter2', 'name' => 'Alice'],
+            ['password' => 'hunter2', 'name' => 'Alice', 'meta' => new \stdClass()],
         ]);
 
         $this->assertSame(
-            ['user:1', ['password' => '[Filtered]', 'name' => 'Alice']],
+            ['user:1', ['password' => '[Filtered]', 'name' => 'Alice', 'meta' => '[Filtered]']],
             $hmsetSpan->getData()['db.redis.parameters']
+        );
+
+        $sensitiveHmsetSpan = $this->executeRedisCommandAndReturnSpan('hmset', [
+            'session:1',
+            ['name' => 'Alice'],
+        ]);
+
+        $this->assertSame(
+            ['session:1', '[Filtered]'],
+            $sensitiveHmsetSpan->getData()['db.redis.parameters']
         );
 
         $authSpan = $this->executeRedisCommandAndReturnSpan('auth', ['default', 'super-secret-password']);
 
         $this->assertSame('AUTH', $authSpan->getDescription());
         $this->assertSame(['[Filtered]', '[Filtered]'], $authSpan->getData()['db.redis.parameters']);
+    }
+
+    public function testRedisActiveSessionKeyAndValueAreFiltered(): void
+    {
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+        ]);
+
+        $this->startSession();
+        $sessionId = $this->app['session']->getId();
+
+        $span = $this->executeRedisCommandAndReturnSpan('setex', [
+            $sessionId,
+            7200,
+            'a:1:{s:5:"_token";s:10:"csrf-value";}',
+        ]);
+
+        $this->assertSame('SETEX {sessionKey}', $span->getDescription());
+        $this->assertSame(['{sessionKey}', 7200, '[Filtered]'], $span->getData()['db.redis.parameters']);
     }
 
     /**

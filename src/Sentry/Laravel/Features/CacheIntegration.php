@@ -19,7 +19,6 @@ use Sentry\Laravel\Features\Concerns\WorksWithSpans;
 use Sentry\Laravel\Integration;
 use Sentry\Options;
 use Sentry\SentrySdk;
-use Sentry\Serializer\Serializer;
 use Sentry\Tracing\Span;
 use Sentry\Tracing\SpanContext;
 use Sentry\Tracing\SpanStatus;
@@ -276,13 +275,16 @@ class CacheIntegration extends Feature
         }
 
         $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
-        $collectQueues = $options->getDataCollection()->shouldCollectQueues();
-        $sessionKey = $this->getSessionKey();
 
-        $sanitized = $this->sanitizeRedisValues($parameters, $collectQueues, $filter, $options, $sessionKey);
+        // Filter associative key-value structures, non-scalars, cycles, and deep nesting using the SDK filter first
+        $sanitized = $filter->filterKeyValueData($parameters) ?? $parameters;
 
-        if ($this->targetsSensitiveRedisKey($command, $sanitized, $filter)) {
-            $sanitized = $this->redactRedisCommandValues($sanitized);
+        // Apply Laravel-specific string sanitization (session IDs and Redis-backed queue payloads)
+        $sanitized = $this->sanitizeRedisStrings($sanitized, $options, $this->getSessionKey());
+
+        // For commands targeting a Redis key (not Lua scripts), filter non-numeric argument values against that key
+        if ($command !== 'EVAL' && $command !== 'EVALSHA' && isset($sanitized[0]) && is_string($sanitized[0])) {
+            $sanitized = $this->filterValuesForRedisKey($sanitized, $sanitized[0], $filter);
         }
 
         return $sanitized;
@@ -290,31 +292,35 @@ class CacheIntegration extends Feature
 
     /**
      * @param array<int|string, mixed> $parameters
-     */
-    private function targetsSensitiveRedisKey(string $command, array $parameters, KeyValueDataFilter $filter): bool
-    {
-        if ($command === 'EVAL' || $command === 'EVALSHA') {
-            return false;
-        }
-
-        if (!isset($parameters[0]) || !is_string($parameters[0])) {
-            return false;
-        }
-
-        return $this->isSensitiveRedisKey($filter, $parameters[0]);
-    }
-
-    /**
-     * @param array<int|string, mixed> $parameters
      *
      * @return array<int|string, mixed>
      */
-    private function redactRedisCommandValues(array $parameters): array
+    private function filterValuesForRedisKey(array $parameters, string $redisKey, KeyValueDataFilter $filter): array
     {
+        $pairs = [];
+        $indexes = [];
+
         foreach ($parameters as $index => $value) {
-            if ($index !== 0 && is_string($value) && !is_numeric($value)) {
-                $parameters[$index] = KeyValueDataFilter::FILTERED_VALUE;
+            if ($index === 0 || is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))) {
+                continue;
             }
+
+            $indexes[] = $index;
+            $pairs[] = [$redisKey, $value];
+        }
+
+        if ($pairs === []) {
+            return $parameters;
+        }
+
+        $filteredPairs = $filter->filterPairs($pairs);
+
+        if ($filteredPairs === null) {
+            return $parameters;
+        }
+
+        foreach ($filteredPairs as $pairIndex => [, $filteredValue]) {
+            $parameters[$indexes[$pairIndex]] = $filteredValue;
         }
 
         return $parameters;
@@ -325,16 +331,11 @@ class CacheIntegration extends Feature
      *
      * @return array<int|string, mixed>
      */
-    private function sanitizeRedisValues(array $values, bool $collectQueues, KeyValueDataFilter $filter, Options $options, ?string $sessionKey): array
+    private function sanitizeRedisStrings(array $values, Options $options, ?string $sessionKey): array
     {
         foreach ($values as $key => $value) {
-            if (is_string($key) && $this->isSensitiveRedisKey($filter, $key)) {
-                $values[$key] = KeyValueDataFilter::FILTERED_VALUE;
-                continue;
-            }
-
             if (is_array($value)) {
-                $values[$key] = $this->sanitizeRedisValues($value, $collectQueues, $filter, $options, $sessionKey);
+                $values[$key] = $this->sanitizeRedisStrings($value, $options, $sessionKey);
                 continue;
             }
 
@@ -347,7 +348,7 @@ class CacheIntegration extends Feature
                 continue;
             }
 
-            $sanitizedPayload = $this->sanitizeRedisQueuePayload($value, $collectQueues, $filter, $options);
+            $sanitizedPayload = $this->sanitizeRedisQueuePayload($value, $options);
 
             if ($sanitizedPayload !== null) {
                 $values[$key] = $sanitizedPayload;
@@ -357,7 +358,7 @@ class CacheIntegration extends Feature
         return $values;
     }
 
-    private function sanitizeRedisQueuePayload(string $value, bool $collectQueues, KeyValueDataFilter $filter, Options $options): ?string
+    private function sanitizeRedisQueuePayload(string $value, Options $options): ?string
     {
         $decodedPayload = $this->decodeQueueJobPayload($value);
 
@@ -365,28 +366,15 @@ class CacheIntegration extends Feature
             return null;
         }
 
-        if (!$collectQueues) {
+        $filteredData = QueueIntegration::filterPayloadData($decodedPayload, $options);
+
+        if ($filteredData === null) {
             return KeyValueDataFilter::FILTERED_VALUE;
         }
 
-        $payloadData = $decodedPayload['data'] ?? null;
-
-        // Never collect serialized job classes or non-array payloads (matches QueueIntegration::collectPayloadArguments)
-        if (!is_array($payloadData) || $this->isSerializedClassJobPayload($payloadData)) {
-            return KeyValueDataFilter::FILTERED_VALUE;
-        }
-
-        $decodedPayload['data'] = $filter->filterKeyValueData($payloadData, [new Serializer($options), 'serialize']);
+        $decodedPayload['data'] = $filteredData;
 
         return json_encode($decodedPayload) ?: KeyValueDataFilter::FILTERED_VALUE;
-    }
-
-    /**
-     * @param array<int|string, mixed> $payloadData
-     */
-    private function isSerializedClassJobPayload(array $payloadData): bool
-    {
-        return isset($payloadData['commandName'], $payloadData['command']);
     }
 
     /**
@@ -412,13 +400,6 @@ class CacheIntegration extends Feature
 
         /** @var array<string, mixed> $decoded */
         return $decoded;
-    }
-
-    private function isSensitiveRedisKey(KeyValueDataFilter $filter, string $key): bool
-    {
-        $filtered = $filter->filterKeyValueData([$key => '']);
-
-        return $filtered === null || $filtered[$key] === KeyValueDataFilter::FILTERED_VALUE;
     }
 
     private function maybeHandleCacheEventAsEndOfSpan(Events\CacheEvent $event): bool

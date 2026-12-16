@@ -21,6 +21,7 @@ use Sentry\DataCollection\KeyValueCollectionBehavior;
 use Sentry\DataCollection\KeyValueDataFilter;
 use Sentry\Laravel\Features\Concerns\TracksPushedScopesAndSpans;
 use Sentry\Laravel\Integration;
+use Sentry\Options;
 use Sentry\SentrySdk;
 use Sentry\Serializer\Serializer;
 use Sentry\State\IsolationScope;
@@ -307,26 +308,45 @@ class QueueIntegration extends Feature
     }
 
     /**
+     * Filters the `data` entry of a Laravel queue job payload according to the SDK's data collection options.
+     * Returns `null` when queue data collection is disabled or the payload cannot be safely collected
+     * (e.g. non-array data or serialized job classes).
+     *
+     * @internal
+     *
+     * @param array<array-key, mixed>|null $payload
+     *
+     * @return array<array-key, mixed>|null
+     */
+    public static function filterPayloadData(?array $payload, Options $options): ?array
+    {
+        if (!$options->getDataCollection()->shouldCollectQueues()) {
+            return null;
+        }
+
+        $data = $payload['data'] ?? null;
+
+        if (!is_array($data) || isset($data['commandName'], $data['command'])) {
+            return null;
+        }
+
+        $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
+
+        return $filter->filterKeyValueData($data, [new Serializer($options), 'serialize']);
+    }
+
+    /**
      * @param array<array-key, mixed>|null $payload
      *
      * @return array<string, mixed>
      */
     private function collectPayloadArguments(?array $payload): array
     {
-        $data = $payload['data'] ?? null;
+        $filtered = self::filterPayloadData($payload, SentrySdk::getClient()->getOptions());
 
-        if (!is_array($data) || $data === [] || isset($data['commandName'], $data['command'])) {
+        if ($filtered === null || $filtered === []) {
             return [];
         }
-
-        $options = SentrySdk::getClient()->getOptions();
-
-        if (!$options->getDataCollection()->shouldCollectQueues()) {
-            return [];
-        }
-
-        $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
-        $filtered = $filter->filterKeyValueData($data, [new Serializer($options), 'serialize']);
 
         return [
             self::QUEUE_SPAN_DATA_ARGUMENTS => json_encode($filtered) ?: KeyValueDataFilter::FILTERED_VALUE,
