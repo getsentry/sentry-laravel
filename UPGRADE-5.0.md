@@ -176,8 +176,8 @@ The following changed along with it:
       ],
   ],
   ```
-- HTTP client spans and breadcrumbs only contain `http.query` when the URL has a query string, and its values are
-  filtered.
+- HTTP client spans and breadcrumbs only contain `http.query` when the URL has a query string (with its values
+  filtered) and `http.fragment` when the URL has a fragment.
 - `sentry:publish` no longer asks whether to send default PII and no longer writes `SENTRY_SEND_DEFAULT_PII` to the
   `.env` file. The `--with-send-default-pii` option was removed.
 - The `about` command no longer shows the `Send Default PII` and `Data Collection` rows.

@@ -90,6 +90,29 @@ class HttpClientIntegrationTest extends TestCase
         $this->assertEquals('GET https://example.com', $span->getDescription());
     }
 
+    public function testHttpClientFragmentIsOnlyRecordedWhenPresent(): void
+    {
+        $transaction = $this->startTransaction();
+
+        $client = Http::fake();
+
+        $client->get('https://example.com/no-fragment');
+
+        /** @var \Sentry\Tracing\Span $spanWithoutFragment */
+        $spanWithoutFragment = last($transaction->getSpanRecorder()->getSpans());
+
+        $this->assertArrayNotHasKey('http.fragment', $spanWithoutFragment->getData());
+        $this->assertArrayNotHasKey('http.fragment', $this->getLastSentryBreadcrumb()->getMetadata());
+
+        $client->get('https://example.com/with-fragment#section');
+
+        /** @var \Sentry\Tracing\Span $spanWithFragment */
+        $spanWithFragment = last($transaction->getSpanRecorder()->getSpans());
+
+        $this->assertSame('section', $spanWithFragment->getData()['http.fragment'] ?? null);
+        $this->assertSame('section', $this->getLastSentryBreadcrumb()->getMetadata()['http.fragment'] ?? null);
+    }
+
     public function testHttpClientSpanIsRecordedWithCorrectResult(): void
     {
         $transaction = $this->startTransaction();
