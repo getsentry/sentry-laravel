@@ -192,7 +192,7 @@ class EventHandler
 
         Middleware::signalRouteWasMatched();
 
-        [$routeName] = Integration::extractNameAndSourceForRoute($match->route);
+        [$routeName] = Integration::extractNameAndSourceForRoute($match->route, $match->request->method());
 
         Integration::addBreadcrumb(new Breadcrumb(
             Breadcrumb::LEVEL_INFO,

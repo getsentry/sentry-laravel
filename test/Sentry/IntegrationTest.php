@@ -5,7 +5,6 @@ namespace Sentry\Laravel\Tests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Route;
-use Mockery;
 use RuntimeException;
 use Sentry\Event;
 use Sentry\ExceptionMechanism;
@@ -27,12 +26,12 @@ class IntegrationTest extends TestCase
 
         $event = new RouteMatched(
             new Route('GET', $routeUrl = '/sentry-route-matched-event', []),
-            Mockery::mock(Request::class)->makePartial()
+            Request::create($routeUrl, 'GET')
         );
 
         $this->dispatchLaravelEvent($event);
 
-        $this->assertSame($routeUrl, Integration::getTransaction());
+        $this->assertSame('GET ' . $routeUrl, Integration::getTransaction());
     }
 
     public function testTransactionIsAppliedToEventWithoutTransaction(): void
@@ -172,6 +171,46 @@ class IntegrationTest extends TestCase
         $url = '/foo/foo/bar';
 
         $this->assertLumenRouteNameAndSource($route, $url, '/{param1}/{param2}/bar', TransactionSource::route());
+    }
+
+    public function testExtractingNameForRouteWithMethod(): void
+    {
+        $route = new Route('POST', '/orders/{order}', []);
+
+        [$actualName, $actualSource] = Integration::extractNameAndSourceForRoute($route, 'post');
+
+        $this->assertSame('POST /orders/{order}', $actualName);
+        $this->assertSame(TransactionSource::route(), $actualSource);
+    }
+
+    public function testExtractingNameForLumenRouteWithMethod(): void
+    {
+        $route = [1, [], ['param1' => 'foo']];
+
+        [$actualName, $actualSource] = Integration::extractNameAndSourceForLumenRoute($route, '/foo/bar', 'delete');
+
+        $this->assertSame('DELETE /{param1}/bar', $actualName);
+        $this->assertSame(TransactionSource::route(), $actualSource);
+    }
+
+    public function testExtractingNameForRouteWithEmptyMethodOmitsPrefix(): void
+    {
+        $route = new Route('GET', '/orders/{order}', []);
+
+        [$actualName, $actualSource] = Integration::extractNameAndSourceForRoute($route, '');
+
+        $this->assertSame('/orders/{order}', $actualName);
+        $this->assertSame(TransactionSource::route(), $actualSource);
+    }
+
+    public function testExtractingNameForLumenRouteWithEmptyMethodOmitsPrefix(): void
+    {
+        $route = [1, [], ['param1' => 'foo']];
+
+        [$actualName, $actualSource] = Integration::extractNameAndSourceForLumenRoute($route, '/foo/bar', '');
+
+        $this->assertSame('/{param1}/bar', $actualName);
+        $this->assertSame(TransactionSource::route(), $actualSource);
     }
 
     public function testExceptionReportedUsingReportHelperIsNotMarkedAsUnhandled(): void

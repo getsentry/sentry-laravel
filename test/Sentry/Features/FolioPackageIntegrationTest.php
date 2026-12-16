@@ -72,7 +72,7 @@ class FolioPackageIntegrationTest extends TestCase
 
         $transaction = $this->getLastSentryEvent();
 
-        $this->assertEquals('/index', $transaction->getTransaction());
+        $this->assertEquals('GET /index', $transaction->getTransaction());
         $this->assertEquals(EventType::transaction(), $transaction->getType());
     }
 
@@ -106,7 +106,7 @@ class FolioPackageIntegrationTest extends TestCase
 
         $transaction = $this->getLastSentryEvent();
 
-        $this->assertEquals('/folio/index', $transaction->getTransaction());
+        $this->assertEquals('GET /folio/index', $transaction->getTransaction());
         $this->assertEquals(EventType::transaction(), $transaction->getType());
     }
 
@@ -140,14 +140,14 @@ class FolioPackageIntegrationTest extends TestCase
 
         $this->assertEquals('folio.route', $lastBreadcrumb->getCategory());
         $this->assertEquals('navigation', $lastBreadcrumb->getType());
-        $this->assertEquals('/folio/index', $lastBreadcrumb->getMessage());
+        $this->assertEquals('GET /folio/index', $lastBreadcrumb->getMessage());
     }
 
     public function testFolioRouteUpdatesIntegrationTransaction(): void
     {
         $this->get('/folio/post/123')->assertOk();
 
-        $this->assertEquals('/folio/post/{id}', Integration::getTransaction());
+        $this->assertEquals('GET /folio/post/{id}', Integration::getTransaction());
     }
 
     public function testFolioRouteUpdatesPerformanceTransaction(): void
@@ -156,21 +156,21 @@ class FolioPackageIntegrationTest extends TestCase
 
         $this->get('/folio/post/123')->assertOk();
 
-        $this->assertEquals('/folio/post/{id}', $transaction->getName());
+        $this->assertEquals('GET /folio/post/{id}', $transaction->getName());
     }
 
     public function testFolioTransactionNameForRouteWithSingleSegmentParamater(): void
     {
         $this->get('/folio/post/123')->assertOk();
 
-        $this->assertEquals('/folio/post/{id}', Integration::getTransaction());
+        $this->assertEquals('GET /folio/post/{id}', Integration::getTransaction());
     }
 
     public function testFolioTransactionNameForRouteWithMultipleSegmentParameter(): void
     {
         $this->get('/folio/posts/1/2/3')->assertOk();
 
-        $this->assertEquals('/folio/posts/{...ids}', Integration::getTransaction());
+        $this->assertEquals('GET /folio/posts/{...ids}', Integration::getTransaction());
     }
 
     public function testFolioTransactionNameForRouteWithRouteModelBoundSegmentParameter(): void
@@ -185,7 +185,7 @@ class FolioPackageIntegrationTest extends TestCase
 
         // This looks a little odd, but that is because we want to make the route model binding work in our tests.
         // Normally this would look like `/folio/user/{User}` instead, see: https://laravel.com/docs/10.x/folio#route-model-binding.
-        $this->assertEquals('/folio/user/{.Sentry.Laravel.Tests.Features.FolioPackageIntegrationUserModel}', Integration::getTransaction());
+        $this->assertEquals('GET /folio/user/{.Sentry.Laravel.Tests.Features.FolioPackageIntegrationUserModel}', Integration::getTransaction());
     }
 }
 

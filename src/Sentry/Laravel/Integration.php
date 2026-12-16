@@ -132,18 +132,35 @@ class Integration implements IntegrationInterface
     }
 
     /**
+     * Format an HTTP transaction name from a path and optional HTTP method.
+     *
+     * @internal
+     */
+    public static function formatHttpTransactionName(string $path, ?string $method = null): string
+    {
+        $normalizedPath = '/' . ltrim($path, '/');
+
+        if ($method !== null && $method !== '') {
+            return strtoupper($method) . ' ' . $normalizedPath;
+        }
+
+        return $normalizedPath;
+    }
+
+    /**
      * Extract the readable name for a route and the transaction source for where that route name came from.
      *
      * @param \Illuminate\Routing\Route $route
+     * @param string|null               $method
      *
      * @return array{0: string, 1: \Sentry\Tracing\TransactionSource}
      *
      * @internal This helper is used in various places to extract meaningful info from a Laravel Route object.
      */
-    public static function extractNameAndSourceForRoute(Route $route): array
+    public static function extractNameAndSourceForRoute(Route $route, ?string $method = null): array
     {
         return [
-            '/' . ltrim($route->uri(), '/'),
+            self::formatHttpTransactionName($route->uri(), $method),
             TransactionSource::route(),
         ];
     }
@@ -151,14 +168,15 @@ class Integration implements IntegrationInterface
     /**
      * Extract the readable name for a Lumen route and the transaction source for where that route name came from.
      *
-     * @param array $routeData The array of route data
-     * @param string $path The path of the request
+     * @param array       $routeData The array of route data
+     * @param string      $path      The path of the request
+     * @param string|null $method    The HTTP method of the request
      *
      * @return array{0: string, 1: \Sentry\Tracing\TransactionSource}
      *
      * @internal This helper is used in various places to extract meaningful info from Lumen route data.
      */
-    public static function extractNameAndSourceForLumenRoute(array $routeData, string $path): array
+    public static function extractNameAndSourceForLumenRoute(array $routeData, string $path, ?string $method = null): array
     {
         $routeUri = array_reduce(
             array_keys($routeData[2]),
@@ -172,8 +190,10 @@ class Integration implements IntegrationInterface
             $path
         );
 
+        $routeName = '/' . ltrim($routeUri, '/');
+
         return [
-            '/' . ltrim($routeUri, '/'),
+            self::formatHttpTransactionName($routeName, $method),
             TransactionSource::route(),
         ];
     }

@@ -317,7 +317,7 @@ class ServiceProvider extends BaseServiceProvider
                             $route = $request->route();
 
                             if ($route !== null) {
-                                [$routeName, $transactionSource] = Integration::extractNameAndSourceForLumenRoute($request->route(), $request->path());
+                                [$routeName, $transactionSource] = Integration::extractNameAndSourceForLumenRoute($request->route(), $request->path(), $request->method());
 
                                 $event->setTransaction($routeName);
 

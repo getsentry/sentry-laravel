@@ -15,12 +15,16 @@ class RouteIntegrationTest extends TestCase
                 return 'ok';
             });
 
+            $router->post('/ok', function () {
+                return 'ok';
+            });
+
             $router->get('/abort/{code}', function (int $code) {
                 abort($code);
             });
         });
 
-        foreach (['/horizon/api/stats', '/telescope/{view?}', '/_debugbar/open', '/horizontal'] as $uri) {
+        foreach (['/up', '/update', '/horizon/api/stats', '/telescope/{view?}', '/_debugbar/open', '/horizontal'] as $uri) {
             $router->get($uri, function () {
                 return 'ok';
             });
@@ -42,6 +46,8 @@ class RouteIntegrationTest extends TestCase
 
     public static function developmentToolRouteDataProvider(): iterable
     {
+        yield 'health check' => ['/up', 0];
+        yield 'route only sharing /up prefix' => ['/update', 1];
         yield 'horizon' => ['/horizon/api/stats', 0];
         yield 'telescope' => ['/telescope', 0];
         yield 'debugbar' => ['/_debugbar/open', 0];
@@ -63,6 +69,17 @@ class RouteIntegrationTest extends TestCase
         $this->get('/sentry/ok')->assertOk();
 
         $this->assertSentryTransactionCount(1);
+        $this->assertSame('GET /sentry/ok', $this->getLastSentryEvent()->getTransaction());
+    }
+
+    /** @define-env envSamplingAllTransactions */
+    #[DefineEnvironment('envSamplingAllTransactions')]
+    public function testTransactionNameIncludesHttpMethod(): void
+    {
+        $this->post('/sentry/ok')->assertOk();
+
+        $this->assertSentryTransactionCount(1);
+        $this->assertSame('POST /sentry/ok', $this->getLastSentryEvent()->getTransaction());
     }
 
     /** @define-env envSamplingAllTransactions */
@@ -90,6 +107,24 @@ class RouteIntegrationTest extends TestCase
         $this->get('/sentry/non-existent-route')->assertNotFound();
 
         $this->assertSentryTransactionCount(0);
+    }
+
+    /** @param \Illuminate\Foundation\Application $app */
+    protected function envSamplingAllTransactionsWithMissingRoutes($app): void
+    {
+        $this->envSamplingAllTransactionsWithoutIgnoredStatusCodes($app);
+
+        $app['config']->set('sentry.tracing.missing_routes', true);
+    }
+
+    /** @define-env envSamplingAllTransactionsWithMissingRoutes */
+    #[DefineEnvironment('envSamplingAllTransactionsWithMissingRoutes')]
+    public function testTransactionNameIncludesHttpMethodForUndefinedRoute(): void
+    {
+        $this->get('/sentry/non-existent-route')->assertNotFound();
+
+        $this->assertSentryTransactionCount(1);
+        $this->assertSame('GET /sentry/non-existent-route', $this->getLastSentryEvent()->getTransaction());
     }
 
     /** @define-env envSamplingAllTransactions */
