@@ -6,6 +6,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Client\Events\ConnectionFailed;
 use Illuminate\Http\Client\Events\ResponseReceived;
+use Laravel\Ai\Events\ClassificationFailed;
 use Laravel\Ai\Events\Classified;
 use Laravel\Ai\Events\Classifying;
 use Laravel\Ai\Events\ProviderFailedOver;
@@ -52,11 +53,15 @@ class ClassificationIntegration extends Feature
         $events->listen(Classifying::class, [$this, 'handleClassifyingForTracing']);
         $events->listen(Classified::class, [$this, 'handleClassifiedForTracing']);
 
-        // laravel/ai dispatches no event for a failed classification, so detect failures from the provider's HTTP response.
-        // These run after the HTTP client integration's listeners, which restore the evaluate span as the current span.
+        // Keep the HTTP listeners to preserve the specific status when a request was sent.
         $events->listen(ResponseReceived::class, [$this, 'handleHttpResponseReceived']);
         $events->listen(ConnectionFailed::class, [$this, 'handleHttpConnectionFailed']);
-        $events->listen(ProviderFailedOver::class, [$this, 'handleProviderFailedOver']);
+
+        if (class_exists(ClassificationFailed::class)) {
+            $events->listen(ClassificationFailed::class, [$this, 'handleClassificationFailedForTracing']);
+        } else {
+            $events->listen(ProviderFailedOver::class, [$this, 'handleProviderFailedOver']);
+        }
     }
 
     public function handleClassifyingForTracing(Classifying $event): void
@@ -120,6 +125,11 @@ class ClassificationIntegration extends Feature
         $classification->span->setData($data->toArray());
         $classification->finishSpan(SpanStatus::ok());
         $classification->restoreParentSpan();
+    }
+
+    public function handleClassificationFailedForTracing(ClassificationFailed $event): void
+    {
+        $this->finishFailedClassification($event->invocationId, SpanStatus::internalError());
     }
 
     public function handleHttpResponseReceived(ResponseReceived $event): void

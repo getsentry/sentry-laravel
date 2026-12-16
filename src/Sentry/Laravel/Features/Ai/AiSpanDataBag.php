@@ -28,6 +28,9 @@ class AiSpanDataBag
         $this->data[$key] = $value;
     }
 
+    /**
+     * @param mixed $value
+     */
     public function setIfNotExists(string $key, $value): void
     {
         if (!isset($this->data[$key])) {
