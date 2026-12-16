@@ -51,6 +51,9 @@ class FolioPackageIntegration extends Feature
 
         $transaction->setName($transactionName);
         $transaction->getMetadata()->setSource(TransactionSource::route());
+        $transaction->setData([
+            'http.route' => $routeName,
+        ]);
     }
 
     private function resolveRequestMethod(): ?string

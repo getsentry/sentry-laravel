@@ -155,6 +155,9 @@ class EventHandler
 
         $transaction->setName($transactionName);
         $transaction->getMetadata()->setSource($transactionSource);
+        $transaction->setData([
+            'http.route' => '/' . ltrim($match->route->uri(), '/'),
+        ]);
     }
 
     protected function queryExecutedHandler(DatabaseEvents\QueryExecuted $query): void

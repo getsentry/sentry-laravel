@@ -157,6 +157,7 @@ class FolioPackageIntegrationTest extends TestCase
         $this->get('/folio/post/123')->assertOk();
 
         $this->assertEquals('GET /folio/post/{id}', $transaction->getName());
+        $this->assertSame('/folio/post/{id}', $transaction->getData()['http.route']);
     }
 
     public function testFolioTransactionNameForRouteWithSingleSegmentParamater(): void
