@@ -5,10 +5,12 @@ namespace Sentry\Laravel\Features;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Console\Events as ConsoleEvents;
 use Sentry\Breadcrumb;
+use Sentry\DataCollection\KeyValueCollectionBehavior;
+use Sentry\DataCollection\KeyValueDataFilter;
 use Sentry\Laravel\Integration;
 use Sentry\State\IsolationScope;
-use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\RawInputInterface;
 
 class ConsoleIntegration extends Feature
 {
@@ -72,7 +74,7 @@ class ConsoleIntegration extends Feature
     }
 
     /**
-     * Extract the command input arguments if possible.
+     * Extract the command input arguments and options if possible.
      *
      * @param \Symfony\Component\Console\Input\InputInterface|null $input
      *
@@ -80,10 +82,81 @@ class ConsoleIntegration extends Feature
      */
     private function extractConsoleCommandInput(?InputInterface $input): ?string
     {
-        if ($input instanceof ArgvInput) {
-            return (string)$input;
+        if ($input === null) {
+            return null;
         }
 
-        return null;
+        $arguments = $this->filterEmptyValues(
+            $input instanceof RawInputInterface ? $input->getRawArguments() : $input->getArguments()
+        );
+        $options = $this->filterEmptyValues(
+            $input instanceof RawInputInterface ? $input->getRawOptions() : $input->getOptions()
+        );
+
+        $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
+        $filteredArguments = $filter->filterKeyValueData($arguments) ?? [];
+        $filteredOptions = $filter->filterKeyValueData($options) ?? [];
+
+        $parts = [];
+
+        foreach ($filteredArguments as $value) {
+            foreach ($this->normalizeValues($value) as $item) {
+                if ($item !== '') {
+                    $parts[] = $item;
+                }
+            }
+        }
+
+        foreach ($filteredOptions as $name => $value) {
+            if ($value === true) {
+                $parts[] = '--' . $name;
+
+                continue;
+            }
+
+            foreach ($this->normalizeValues($value) as $item) {
+                $parts[] = '--' . $name . '=' . $item;
+            }
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     *
+     * @return array<string, mixed>
+     */
+    private function filterEmptyValues(array $values): array
+    {
+        return array_filter($values, static function ($value): bool {
+            return $value !== null && $value !== false && $value !== [];
+        });
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return string[]
+     */
+    private function normalizeValues($value): array
+    {
+        if (is_array($value)) {
+            $normalized = [];
+
+            foreach ($value as $item) {
+                if (is_scalar($item)) {
+                    $normalized[] = (string) $item;
+                }
+            }
+
+            return $normalized;
+        }
+
+        if (is_scalar($value)) {
+            return [(string) $value];
+        }
+
+        return [];
     }
 }
