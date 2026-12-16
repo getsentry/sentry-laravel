@@ -99,7 +99,7 @@ abstract class ModelViolationReporter
                 }),
                 EventHint::fromArray([
                     'exception' => $this->getViolationException($model, $property),
-                    'mechanism' => new ExceptionMechanism(ExceptionMechanism::TYPE_GENERIC, true),
+                    'mechanism' => new ExceptionMechanism('auto.db.laravel.model_violation', true),
                 ])
             );
         });

@@ -44,6 +44,13 @@ class ModelViolationReportersTest extends TestCase
         $this->assertSame('foo', $violation['attribute']);
         $this->assertSame('discarded_attribute', $violation['kind']);
         $this->assertSame(ViolationReporterTestModel::class, $violation['model']);
+
+        $hint = $this->getLastEventSentryHint();
+
+        $this->assertNotNull($hint);
+        $this->assertNotNull($hint->mechanism);
+        $this->assertSame('auto.db.laravel.model_violation', $hint->mechanism->getType());
+        $this->assertTrue($hint->mechanism->isHandled());
     }
 
     public function testViolationReporterAcceptsListOfProperties(): void

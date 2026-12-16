@@ -11,6 +11,8 @@ use Monolog\Formatter\FormatterInterface;
 use Monolog\Handler\AbstractProcessingHandler;
 use Sentry\Breadcrumb;
 use Sentry\Event;
+use Sentry\EventHint;
+use Sentry\ExceptionMechanism;
 use Sentry\Monolog\CompatibilityProcessingHandlerTrait;
 use Sentry\Severity;
 use Sentry\State\IsolationScope;
@@ -217,7 +219,9 @@ class SentryHandler extends AbstractProcessingHandler
                 );
 
                 if ($isException) {
-                    $this->sentry->captureException($exception);
+                    $this->sentry->captureException($exception, EventHint::fromArray([
+                        'mechanism' => new ExceptionMechanism('auto.log.laravel', true),
+                    ]));
                 } else {
                     $this->sentry->captureMessage(
                         $this->useFormattedMessage || empty($record['message'])

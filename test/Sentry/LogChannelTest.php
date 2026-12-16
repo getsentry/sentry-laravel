@@ -3,6 +3,7 @@
 namespace Sentry\Laravel\Tests;
 
 use Monolog\Handler\FingersCrossedHandler;
+use RuntimeException;
 use Sentry\Event;
 use Sentry\Laravel\LogChannel;
 use Sentry\Laravel\SentryHandler;
@@ -55,6 +56,22 @@ class LogChannelTest extends TestCase
         $this->assertEquals('error', $lastEvent->getLevel());
 
         $asserter($lastEvent);
+    }
+
+    public function testHandlerSetsExceptionMechanism(): void
+    {
+        $logChannel = new LogChannel($this->app);
+
+        $logger = $logChannel();
+
+        $logger->error('test message', ['exception' => new RuntimeException('test exception')]);
+
+        $hint = $this->getLastEventSentryHint();
+
+        $this->assertNotNull($hint);
+        $this->assertNotNull($hint->mechanism);
+        $this->assertSame('auto.log.laravel', $hint->mechanism->getType());
+        $this->assertTrue($hint->mechanism->isHandled());
     }
 
     public static function handlerDataProvider(): iterable
