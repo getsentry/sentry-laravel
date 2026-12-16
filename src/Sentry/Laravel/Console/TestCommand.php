@@ -94,7 +94,7 @@ class TestCommand extends Command
                     foreach ($stacktrace->getFrames() as $frame) {
                         $absoluteFilePath = $frame->getAbsoluteFilePath();
 
-                        if ($absoluteFilePath !== null && str_starts_with($absoluteFilePath, __DIR__)) {
+                        if ($absoluteFilePath !== null && Str::startsWith($absoluteFilePath, __DIR__)) {
                             $frame->setIsInApp(true);
                         }
                     }
