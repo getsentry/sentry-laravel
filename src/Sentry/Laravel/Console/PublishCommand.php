@@ -15,7 +15,6 @@ sentry:publish
     { --dsn= : The DSN to configure }
     { --without-test : Do not send a test event }
     { --without-performance-monitoring : Do not enable performance monitoring }
-    { --without-javascript-sdk : Do not enable the JavaScript SDK (deprecated; option unused) }
 COMMAND;
 
     protected $description = 'Publishes and configures the Sentry config.';
