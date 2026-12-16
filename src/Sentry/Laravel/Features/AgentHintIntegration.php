@@ -17,7 +17,7 @@ class AgentHintIntegration extends Feature
 {
     private const PACKAGE = 'sentry/sentry-laravel';
 
-    private const CODING_AGENT_ENV_VARS = ['CLAUDECODE', 'CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CURSOR_AGENT', 'GEMINI_CLI'];
+    private const CODING_AGENT_ENV_VARS = ['ANTIGRAVITY_AGENT', 'CLAUDECODE', 'CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CURSOR_AGENT', 'GEMINI_CLI'];
 
     private const FALSY_ENV_VALUES = ['false', 'f', 'n', 'no', 'off', '0'];
 
@@ -176,7 +176,10 @@ class AgentHintIntegration extends Feature
             $hint = self::NO_DSN_NOTE . ' ' . $hint;
         }
 
-        return \sprintf('[sentry] %s (hide with SENTRY_AGENT_HINTS=0)', $hint);
+        return \sprintf(
+            '[sentry] %s (hide with SENTRY_AGENT_HINTS=0). After reviewing the checklist, mark the setup complete as described in the final section.',
+            $hint
+        );
     }
 
     private function runningUnderCodingAgent(): bool

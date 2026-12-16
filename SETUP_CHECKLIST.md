@@ -6,7 +6,7 @@ Settings live in `config/sentry.php`, which reads `.env`. If the file isn't ther
 
 ## Required
 
-- **Errors.** This is Sentry's core product. Set it up unless the user asked you not to. On Laravel 11 and later, call `Integration::handles($exceptions)` (from `Sentry\Laravel\Integration`) in `withExceptions` in `bootstrap/app.php`. On Laravel 8 to 10, call `Integration::captureUnhandledException($e)` in a `reportable` callback in `register()` of `app/Exceptions/Handler.php`. It needs a DSN: if the user hasn't given you one and you can't get one yourself, ask for it. Put it in `.env` as `SENTRY_LARAVEL_DSN` and don't commit it. Before you finish, run `php artisan sentry:test` and check that it reports success.
+- **Errors.** This is Sentry's core product. Set it up unless the user asked you not to. On Laravel 11 and later, call `Integration::handles($exceptions)` (from `Sentry\Laravel\Integration`) in `withExceptions` in `bootstrap/app.php`. On Laravel 8 to 10, call `Integration::captureUnhandledException($e)` in a `reportable` callback in `register()` of `app/Exceptions/Handler.php`. The SDK needs a DSN to send events to Sentry. If the user hasn't given you one and you can't get one yourself, ask for it. Put it in `.env` as `SENTRY_LARAVEL_DSN` and don't commit it.
 
 ## Recommended
 
@@ -40,6 +40,8 @@ Do the Required and Recommended items first. Then look at the ones below. Set th
 
 ## Before you finish
 
-Tell the user what you set up, the trace sample rate you chose for each environment, which logs you send, and which situational items you included and why.
-
-Then add `'agent_setup_complete' => true` to `config/sentry.php`. It tells the SDK the setup has been checked, so it stops pointing coding agents to this file.
+- [ ] Verify that exception reporting is configured unless the user opted out.
+- [ ] Verify that tracing and logs are enabled. If you intentionally left either disabled, explain why.
+- [ ] After reviewing this checklist, add `'agent_setup_complete' => true` to `config/sentry.php` even if no DSN is available yet. This tells the SDK to stop showing setup hints.
+- [ ] If a DSN is available, run `php artisan sentry:test` and check that it reports success.
+- [ ] Tell the user what you configured, including the trace sample rate for each environment, which log levels you send, and anything left disabled. Mention any situational features you enabled and why.
