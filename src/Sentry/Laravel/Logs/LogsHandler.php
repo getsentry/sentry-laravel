@@ -98,6 +98,7 @@ class LogsHandler extends AbstractProcessingHandler
     protected function doWrite($record): void
     {
         $context = $record['context'];
+        [$body, $templateAttributes] = self::replacePlaceholders($record['message'], $context);
         $exception = $context['exception'] ?? null;
 
         if ($exception instanceof Throwable) {
@@ -110,10 +111,57 @@ class LogsHandler extends AbstractProcessingHandler
             self::getLogLevelFromSeverity(
                 self::getSeverityFromLevel($record['level'])
             ),
-            $record['message'],
+            $body,
             [],
-            array_merge($context, $record['extra'], ['sentry.origin' => 'auto.logger.monolog'])
+            array_merge($context, $record['extra'], ['sentry.origin' => 'auto.log.monolog'], $templateAttributes)
         );
+    }
+
+    /**
+     * Replaces the PSR-3 placeholders of a message, such as `{name}`, with the values of the context.
+     *
+     * @param mixed $message
+     * @param mixed $context
+     *
+     * @return array{0: mixed, 1: array<string, bool|float|int|string>}
+     */
+    private static function replacePlaceholders($message, $context): array
+    {
+        if (!\is_string($message) || !\is_array($context) || strpos($message, '{') === false) {
+            return [$message, []];
+        }
+
+        $replacements = [];
+        $attributes = [];
+
+        foreach ($context as $name => $value) {
+            $placeholder = '{' . $name . '}';
+
+            if (strpos($message, $placeholder) === false) {
+                continue;
+            }
+
+            if ($value instanceof Throwable) {
+                // As a string an exception is its whole stack trace, so only its class name and message are used
+                $value = rtrim(\get_class($value) . ': ' . $value->getMessage(), ': ');
+            } elseif ($value === null || (\is_object($value) && method_exists($value, '__toString'))) {
+                $value = (string) $value;
+            }
+
+            if (!\is_scalar($value)) {
+                continue;
+            }
+
+            $attributes["sentry.message.parameter.{$name}"] = $value;
+            $replacements[$placeholder] = (string) $value;
+        }
+
+        if ($attributes !== []) {
+            $attributes['sentry.message.template'] = $message;
+        }
+
+        // All placeholders are replaced in one pass, so that a value containing a placeholder is not replaced again
+        return [strtr($message, $replacements), $attributes];
     }
 
     private static function getLogLevelFromSeverity(Severity $severity): LogLevel
