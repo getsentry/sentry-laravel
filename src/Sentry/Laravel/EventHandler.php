@@ -292,10 +292,18 @@ class EventHandler
                 ? (string) $authUser->getAttribute('username')
                 : null;
 
+            $id = $authUser instanceof Authenticatable
+                ? $authUser->getAuthIdentifier()
+                : $authUser->getKey();
+
+            if (is_int($id) || (is_object($id) && method_exists($id, '__toString'))) {
+                $id = (string) $id;
+            } elseif (!is_string($id)) {
+                $id = null;
+            }
+
             $userData = [
-                'id' => $authUser instanceof Authenticatable
-                    ? $authUser->getAuthIdentifier()
-                    : $authUser->getKey(),
+                'id' => $id,
                 'email' => $email,
                 'username' => $username,
             ];
@@ -317,7 +325,9 @@ class EventHandler
         }
 
         Integration::configureScope(static function (IsolationScope $scope) use ($userData): void {
-            $scope->setUser(array_filter($userData));
+            $scope->setUser(array_filter($userData, static function ($value): bool {
+                return $value !== null && $value !== '';
+            }));
         });
     }
 
