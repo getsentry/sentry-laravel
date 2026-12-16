@@ -11,10 +11,13 @@ use Illuminate\Redis\RedisManager;
 use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Support\Str;
 use Sentry\Breadcrumb;
+use Sentry\DataCollection\KeyValueCollectionBehavior;
+use Sentry\DataCollection\KeyValueDataFilter;
 use Sentry\Laravel\Features\Concerns\ResolvesEventOrigin;
 use Sentry\Laravel\Features\Concerns\TracksPushedScopesAndSpans;
 use Sentry\Laravel\Features\Concerns\WorksWithSpans;
 use Sentry\Laravel\Integration;
+use Sentry\Options;
 use Sentry\SentrySdk;
 use Sentry\Tracing\Span;
 use Sentry\Tracing\SpanContext;
@@ -209,15 +212,9 @@ class CacheIntegration extends Feature
             ->setOp('db.redis')
             ->setOrigin('auto.cache.redis');
 
-        $keyForDescription = '';
+        $command = strtoupper($event->command);
 
-        // If the first parameter is a string and does not contain a newline we use it as the description since it's most likely a key
-        // This is not a perfect solution but it's the best we can do without understanding the command that was executed
-        if (!empty($event->parameters[0]) && is_string($event->parameters[0]) && !Str::contains($event->parameters[0], "\n")) {
-            $keyForDescription = $this->replaceSessionKey($event->parameters[0]);
-        }
-
-        $context->setDescription(rtrim(strtoupper($event->command) . ' ' . $keyForDescription));
+        $context->setDescription($this->formatRedisCommandDescription($command, $event->parameters));
         $context->setStartTimestamp(microtime(true) - $event->time / 1000);
         $context->setEndTimestamp($context->getStartTimestamp() + $event->time / 1000);
 
@@ -225,8 +222,10 @@ class CacheIntegration extends Feature
             'db.redis.connection' => $event->connectionName,
         ];
 
-        if (SentrySdk::getClient()->getOptions()->getDataCollection()->shouldCollectDatabaseQueryData()) {
-            $data['db.redis.parameters'] = $this->replaceSessionKeys($event->parameters);
+        $options = SentrySdk::getClient()->getOptions();
+
+        if ($options->getDataCollection()->shouldCollectDatabaseQueryData()) {
+            $data['db.redis.parameters'] = $this->sanitizeRedisParameters($command, $event->parameters, $options);
         }
 
         if ($this->isTracingFeatureEnabled('redis_origin')) {
@@ -240,6 +239,167 @@ class CacheIntegration extends Feature
         $context->setData($data);
 
         $parentSpan->startChild($context);
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     */
+    private function formatRedisCommandDescription(string $command, array $parameters): string
+    {
+        if ($command === 'AUTH' || !isset($parameters[0]) || !is_string($parameters[0])) {
+            return $command;
+        }
+
+        // If the first parameter looks like a key we include it in the description
+        if (!$this->looksLikeRedisKey($parameters[0])) {
+            return $command;
+        }
+
+        return $command . ' ' . $this->replaceSessionKey($parameters[0]);
+    }
+
+    private function looksLikeRedisKey(string $value): bool
+    {
+        return $value !== '' && !Str::contains($value, "\n");
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     *
+     * @return array<int|string, mixed>
+     */
+    private function sanitizeRedisParameters(string $command, array $parameters, Options $options): array
+    {
+        if ($command === 'AUTH') {
+            return array_fill(0, count($parameters), KeyValueDataFilter::FILTERED_VALUE);
+        }
+
+        $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
+
+        // Filter associative key-value structures, non-scalars, cycles, and deep nesting using the SDK filter first
+        $sanitized = $filter->filterKeyValueData($parameters) ?? $parameters;
+
+        // Apply Laravel-specific string sanitization (session IDs and Redis-backed queue payloads)
+        $sanitized = $this->sanitizeRedisStrings($sanitized, $options, $this->getSessionKey());
+
+        // For commands targeting a Redis key (not Lua scripts), filter non-numeric argument values against that key
+        if ($command !== 'EVAL' && $command !== 'EVALSHA' && isset($sanitized[0]) && is_string($sanitized[0])) {
+            $sanitized = $this->filterValuesForRedisKey($sanitized, $sanitized[0], $filter);
+        }
+
+        return $sanitized;
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     *
+     * @return array<int|string, mixed>
+     */
+    private function filterValuesForRedisKey(array $parameters, string $redisKey, KeyValueDataFilter $filter): array
+    {
+        $pairs = [];
+        $indexes = [];
+
+        foreach ($parameters as $index => $value) {
+            if ($index === 0 || is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))) {
+                continue;
+            }
+
+            $indexes[] = $index;
+            $pairs[] = [$redisKey, $value];
+        }
+
+        if ($pairs === []) {
+            return $parameters;
+        }
+
+        $filteredPairs = $filter->filterPairs($pairs);
+
+        if ($filteredPairs === null) {
+            return $parameters;
+        }
+
+        foreach ($filteredPairs as $pairIndex => [, $filteredValue]) {
+            $parameters[$indexes[$pairIndex]] = $filteredValue;
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * @param array<int|string, mixed> $values
+     *
+     * @return array<int|string, mixed>
+     */
+    private function sanitizeRedisStrings(array $values, Options $options, ?string $sessionKey): array
+    {
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = $this->sanitizeRedisStrings($value, $options, $sessionKey);
+                continue;
+            }
+
+            if (!is_string($value)) {
+                continue;
+            }
+
+            if ($sessionKey !== null && $value === $sessionKey) {
+                $values[$key] = '{sessionKey}';
+                continue;
+            }
+
+            $sanitizedPayload = $this->sanitizeRedisQueuePayload($value, $options);
+
+            if ($sanitizedPayload !== null) {
+                $values[$key] = $sanitizedPayload;
+            }
+        }
+
+        return $values;
+    }
+
+    private function sanitizeRedisQueuePayload(string $value, Options $options): ?string
+    {
+        $decodedPayload = $this->decodeQueueJobPayload($value);
+
+        if ($decodedPayload === null) {
+            return null;
+        }
+
+        $filteredData = QueueIntegration::filterPayloadData($decodedPayload, $options);
+
+        if ($filteredData === null) {
+            return KeyValueDataFilter::FILTERED_VALUE;
+        }
+
+        $decodedPayload['data'] = $filteredData;
+
+        return json_encode($decodedPayload) ?: KeyValueDataFilter::FILTERED_VALUE;
+    }
+
+    /**
+     * Decode a JSON string if it looks like a Laravel queue job payload.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function decodeQueueJobPayload(string $value): ?array
+    {
+        if ($value === '' || $value[0] !== '{' || strpos($value, '"data"') === false) {
+            return null;
+        }
+
+        $decoded = json_decode($value, true);
+
+        if (!is_array($decoded) || !array_key_exists('data', $decoded)) {
+            return null;
+        }
+
+        if (!isset($decoded['job']) && !isset($decoded['displayName']) && !isset($decoded['uuid'])) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $decoded */
+        return $decoded;
     }
 
     private function maybeHandleCacheEventAsEndOfSpan(Events\CacheEvent $event): bool
