@@ -3,6 +3,7 @@
 namespace Sentry\Laravel\Features;
 
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Laravel\Folio\Events\ViewMatched;
 use Laravel\Folio\Folio;
@@ -31,15 +32,16 @@ class FolioPackageIntegration extends Feature
         Middleware::signalRouteWasMatched();
 
         $routeName = $this->extractRouteForMatchedView($matched->matchedView, $matched->mountPath);
+        $transactionName = Integration::formatHttpTransactionName($routeName, $this->resolveRequestMethod());
 
         Integration::addBreadcrumb(new Breadcrumb(
             Breadcrumb::LEVEL_INFO,
             Breadcrumb::TYPE_NAVIGATION,
             'folio.route',
-            $routeName
+            $transactionName
         ));
 
-        Integration::setTransaction($routeName);
+        Integration::setTransaction($transactionName);
 
         $transaction = SentrySdk::getIsolationScope()->getTransaction();
 
@@ -47,8 +49,23 @@ class FolioPackageIntegration extends Feature
             return;
         }
 
-        $transaction->setName($routeName);
+        $transaction->setName($transactionName);
         $transaction->getMetadata()->setSource(TransactionSource::route());
+    }
+
+    private function resolveRequestMethod(): ?string
+    {
+        if (!$this->container()->bound('request')) {
+            return null;
+        }
+
+        $request = $this->container()->make('request');
+
+        if (!$request instanceof Request) {
+            return null;
+        }
+
+        return $request->method();
     }
 
     private function extractRouteForMatchedView(MatchedView $matchedView, MountPath $mountPath): string

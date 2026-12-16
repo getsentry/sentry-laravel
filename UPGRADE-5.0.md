@@ -207,6 +207,11 @@ longer exist are ignored, a published config file that still contains them keeps
 
 ### Changes to the data sent to Sentry
 
+- HTTP request transactions and route-named error events now include the HTTP method before the route URI (for example
+  `GET /api/orders/{order}` and `POST /api/orders/{order}` instead of `/api/orders/{order}`). Update `ignore_transactions`
+  in a published `config/sentry.php` (including the 4.x defaults `'/up'` and `'/^\/(horizon|telescope|_debugbar)(\/|$)/'`
+  as well as any custom entries), along with Sentry alerts or dashboards that match on transaction name, to account for
+  the HTTP method prefix.
 - Error events that Laravel did not name after a matched route get the name of the active transaction as their
   `transaction`, for example the transaction of a queue job, and otherwise the path of the request URL. In 4.x these
   events usually had no `transaction`.

@@ -47,12 +47,12 @@ class OctaneIntegrationTest extends TestCase
             $request
         ));
 
-        $this->assertSame('/octane-previous-request', Integration::getTransaction());
+        $this->assertSame('GET /octane-previous-request', Integration::getTransaction());
 
         $eventBeforeTermination = $this->applyCurrentSentryScopesToEvent(Event::createEvent());
 
         $this->assertNotNull($eventBeforeTermination);
-        $this->assertSame('/octane-previous-request', $eventBeforeTermination->getTransaction());
+        $this->assertSame('GET /octane-previous-request', $eventBeforeTermination->getTransaction());
 
         $this->dispatchLaravelEvent(new RequestTerminated(
             $this->app,

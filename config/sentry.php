@@ -56,10 +56,10 @@ return [
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#ignore_transactions
     'ignore_transactions' => [
         // Ignore Laravel's default health URL
-        '/up',
+        '/^([A-Z]+ )?\/up$/',
 
         // Ignore the Laravel Horizon, Laravel Telescope and Laravel Debugbar routes
-        '/^\/(horizon|telescope|_debugbar)(\/|$)/',
+        '/^([A-Z]+ )?\/(horizon|telescope|_debugbar)(\/|$)/',
     ],
 
     // Breadcrumb specific configuration

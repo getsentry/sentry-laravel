@@ -151,7 +151,7 @@ class EventHandler
             return;
         }
 
-        [$transactionName, $transactionSource] = Integration::extractNameAndSourceForRoute($match->route);
+        [$transactionName, $transactionSource] = Integration::extractNameAndSourceForRoute($match->route, $match->request->method());
 
         $transaction->setName($transactionName);
         $transaction->getMetadata()->setSource($transactionSource);

@@ -9,6 +9,7 @@ use Sentry\DataCollection\HttpMessageType;
 use Sentry\DataCollection\HttpSpanDataCollector;
 use Sentry\Laravel\Http\LaravelRequestFetcher;
 use Sentry\Laravel\Http\SensitiveCookieFilter;
+use Sentry\Laravel\Integration;
 use Sentry\Laravel\Sentry;
 use Sentry\SentrySdk;
 use Sentry\Tracing\Span;
@@ -174,17 +175,18 @@ class Middleware
             return;
         }
 
+        $requestMethod = strtoupper($request->method());
         $requestPath = '/' . ltrim($request->path(), '/');
 
         $context->setOp('http.server');
-        $context->setName($requestPath);
+        $context->setName(Integration::formatHttpTransactionName($requestPath, $requestMethod));
         $context->setOrigin('auto.http.server');
         $context->setSource(TransactionSource::url());
         $context->setStartTimestamp($requestStartTime);
 
         $context->setData([
             'url' => $requestPath,
-            'http.request.method' => strtoupper($request->method()),
+            'http.request.method' => $requestMethod,
         ]);
 
         $transaction = startTransaction($context);
