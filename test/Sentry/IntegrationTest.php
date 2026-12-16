@@ -8,7 +8,6 @@ use Illuminate\Routing\Route;
 use Mockery;
 use RuntimeException;
 use Sentry\Event;
-use Sentry\ExceptionMechanism;
 use Sentry\Laravel\Integration;
 use Sentry\Tracing\TransactionSource;
 
@@ -186,6 +185,7 @@ class IntegrationTest extends TestCase
 
         $this->assertEquals($testException, $hint->exception);
         $this->assertNotNull($hint->mechanism);
+        $this->assertSame('auto.function.laravel.exception_handler', $hint->mechanism->getType());
         $this->assertTrue($hint->mechanism->isHandled());
     }
 
@@ -201,6 +201,7 @@ class IntegrationTest extends TestCase
 
         $this->assertEquals($testException, $hint->exception);
         $this->assertNotNull($hint->mechanism);
+        $this->assertSame('auto.function.laravel.exception_handler', $hint->mechanism->getType());
         $this->assertFalse($hint->mechanism->isHandled());
     }
 

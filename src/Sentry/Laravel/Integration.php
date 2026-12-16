@@ -232,7 +232,7 @@ class Integration implements IntegrationInterface
         $handled = self::makeAnEducatedGuessIfTheExceptionMaybeWasHandled();
 
         $hint = EventHint::fromArray([
-            'mechanism' => new ExceptionMechanism(ExceptionMechanism::TYPE_GENERIC, $handled),
+            'mechanism' => new ExceptionMechanism('auto.function.laravel.exception_handler', $handled),
         ]);
 
         return captureException($throwable, $hint);

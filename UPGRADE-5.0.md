@@ -215,6 +215,16 @@ longer exist are ignored, a published config file that still contains them keeps
   `before_send_log` callbacks that read the attribute have to use `Log::getSpanId()`, and searches or alerts in Sentry
   that filter on the attribute have to be changed.
 
+- Exceptions captured by the SDK no longer use the `generic` exception mechanism type. They follow the
+  [Trace Origin](https://develop.sentry.dev/sdk/telemetry/traces/trace-origin/) naming scheme instead:
+  - `auto.function.laravel.exception_handler` for exceptions reported through `Integration::handles()` or
+    `Integration::captureUnhandledException()`.
+  - `auto.log.laravel` for exceptions logged to the `sentry` log channel.
+  - `auto.db.laravel.model_violation` for Eloquent model violations reported by the violation reporters.
+
+  Exceptions captured with `\Sentry\captureException()`, the `Sentry` facade or `app('sentry')` keep the `generic`
+  type. `before_send` callbacks, searches and alerts that filter on `mechanism:generic` have to be changed.
+
 ### PHP SDK APIs that are often used in Laravel applications
 
 The [PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/5.x/UPGRADE-5.0.md) has the complete list and
