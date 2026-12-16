@@ -164,22 +164,34 @@ trait FilesystemDecorator
 
     public function files($directory = null, $recursive = false)
     {
-        return $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory', 'recursive'));
+        /** @var list<string> $result */
+        $result = $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory', 'recursive'));
+
+        return $result;
     }
 
     public function allFiles($directory = null)
     {
-        return $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory'));
+        /** @var list<string> $result */
+        $result = $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory'));
+
+        return $result;
     }
 
     public function directories($directory = null, $recursive = false)
     {
-        return $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory', 'recursive'));
+        /** @var list<string> $result */
+        $result = $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory', 'recursive'));
+
+        return $result;
     }
 
     public function allDirectories($directory = null)
     {
-        return $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory'));
+        /** @var list<string> $result */
+        $result = $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory'));
+
+        return $result;
     }
 
     public function makeDirectory($path)

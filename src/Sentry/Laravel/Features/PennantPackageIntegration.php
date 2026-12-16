@@ -21,6 +21,9 @@ class PennantPackageIntegration extends Feature
         $events->listen(FeatureRetrieved::class, [$this, 'handleFeatureRetrieved']);
     }
 
+    /**
+     * @param FeatureRetrieved $feature
+     */
     public function handleFeatureRetrieved($feature): void
     {
         SentrySdk::getCurrentHub()->configureScope(function (Scope $scope) use ($feature) {

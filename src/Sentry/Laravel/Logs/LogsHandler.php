@@ -70,7 +70,7 @@ class LogsHandler extends AbstractProcessingHandler
      *
      * @param FormatterInterface $formatter
      *
-     * @return \Sentry\Laravel\SentryHandler
+     * @return self
      */
     public function setBatchFormatter(FormatterInterface $formatter): self
     {

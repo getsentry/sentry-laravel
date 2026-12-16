@@ -296,7 +296,7 @@ class SentryHandler extends AbstractProcessingHandler
      * Consumes the context and applies it to the scope.
      *
      * @param \Sentry\State\Scope $scope
-     * @param array               $context
+     * @param array<string, mixed> $context
      *
      * @return void
      */

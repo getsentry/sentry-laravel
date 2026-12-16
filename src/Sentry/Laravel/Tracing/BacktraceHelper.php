@@ -85,6 +85,10 @@ class BacktraceHelper
 
         $viewFileContents = file_get_contents($frame->getAbsoluteFilePath());
 
+        if ($viewFileContents === false) {
+            return null;
+        }
+
         preg_match('/PATH (?<originalPath>.*?) ENDPATH/', $viewFileContents, $matches);
 
         // No path comment found in the file, must be a very old Laravel version
