@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Laravel\Lumen\Application as LumenApplication;
 use Sentry\DataCollection\HttpMessageType;
 use Sentry\DataCollection\HttpSpanDataCollector;
+use Sentry\DataCollection\HttpUrlCollector;
 use Sentry\Laravel\Http\LaravelRequestFetcher;
 use Sentry\Laravel\Http\SensitiveCookieFilter;
 use Sentry\Laravel\Integration;
@@ -113,6 +114,18 @@ class Middleware
 
         $this->transaction->setData($this->collectRequestData());
 
+        /** @var mixed $route Lumen returns the route data as an array */
+        $route = $request->route();
+
+        // Lumen does not dispatch the `RouteMatched` event, so the route is taken from the request
+        if ($this->isLumen() && is_array($route)) {
+            [$routeName] = Integration::extractNameAndSourceForLumenRoute($route, $request->path());
+
+            $this->transaction->setData([
+                'http.route' => $routeName,
+            ]);
+        }
+
         if ($response instanceof SymfonyResponse) {
             $this->hydrateResponseData($response);
         }
@@ -184,10 +197,10 @@ class Middleware
         $context->setSource(TransactionSource::url());
         $context->setStartTimestamp($requestStartTime);
 
-        $context->setData([
-            'url' => $requestPath,
+        $context->setData(array_merge([
+            'url.path' => $requestPath,
             'http.request.method' => $requestMethod,
-        ]);
+        ], $this->collectUrlData($request)));
 
         $transaction = startTransaction($context);
 
@@ -271,6 +284,42 @@ class Middleware
     }
 
     /**
+     * @return array<string, string|int>
+     */
+    private function collectUrlData(Request $request): array
+    {
+        $options = SentrySdk::getClient()->getOptions();
+        $data = [
+            'url.scheme' => $request->getScheme(),
+        ];
+
+        $host = $request->getHost();
+        if ($host !== '') {
+            $data['server.address'] = $host;
+        }
+
+        $port = $request->getPort();
+        if (is_numeric($port)) {
+            $data['server.port'] = (int) $port;
+        }
+
+        // Built from the request URI to keep the query string as it was sent, `fullUrl()` normalizes it
+        $url = $request->getSchemeAndHttpHost() . $request->getRequestUri();
+
+        $fullUrl = HttpUrlCollector::collect($options, $url);
+        if ($fullUrl !== null) {
+            $data['url.full'] = $fullUrl;
+        }
+
+        $query = HttpUrlCollector::collectQueryString($options, (string) parse_url($url, PHP_URL_QUERY));
+        if ($query !== null) {
+            $data['url.query'] = $query;
+        }
+
+        return $data;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function collectRequestData(): array
@@ -341,12 +390,17 @@ class Middleware
     {
         // Laravel Lumen doesn't use `illuminate/routing`.
         // Instead we use the route available on the request to detect if a route was matched.
-        if (app() instanceof LumenApplication) {
+        if ($this->isLumen()) {
             return $request->route() === null && config('sentry.tracing.missing_routes', false) === false;
         }
 
         // If a route has not been matched we ignore unless we are configured to trace missing routes
         return !$this->didRouteMatch && config('sentry.tracing.missing_routes', false) === false;
+    }
+
+    private function isLumen(): bool
+    {
+        return app() instanceof LumenApplication;
     }
 
     public static function signalRouteWasMatched(): void

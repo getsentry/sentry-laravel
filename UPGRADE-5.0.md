@@ -218,6 +218,10 @@ longer exist are ignored, a published config file that still contains them keeps
 - Error events that Laravel did not name after a matched route get the name of the active transaction as their
   `transaction`, for example the transaction of a queue job, and otherwise the path of the request URL. In 4.x these
   events usually had no `transaction`.
+- HTTP server transactions set `url.path` instead of `url`, and also set `url.full`, `url.scheme`, `server.address`,
+  `server.port`, `url.query` (when the request has a query string), and `http.route` (when a route matched). `url.full`
+  and `url.query` are filtered with `data_collection.url_query_params`. `traces_sampler` callbacks that read `url` from
+  the transaction context data have to read `url.path`.
 - The span that was active when a log was recorded is sent as the `span_id` of the log instead of the
   `sentry.trace.parent_span_id` attribute. This applies to the `sentry_logs` log channel and `\Sentry\logger()`.
   `before_send_log` callbacks that read the attribute have to use `Log::getSpanId()`, and searches or alerts in Sentry
