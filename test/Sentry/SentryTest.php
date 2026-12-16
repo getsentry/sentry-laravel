@@ -47,6 +47,17 @@ class SentryTest extends TestCase
         $this->assertSame('yes', $event->getTags()['facade'] ?? null);
     }
 
+    public function testConfigureIsolationScopeMutatesCurrentIsolationScope(): void
+    {
+        SentryFacade::configureIsolationScope(static function (IsolationScope $scope): void {
+            $scope->setTag('facade_isolation', 'yes');
+        });
+
+        $event = $this->applyCurrentSentryScopesToEvent(Event::createEvent());
+
+        $this->assertSame('yes', $event->getTags()['facade_isolation'] ?? null);
+    }
+
     public function testWithScopeForksCurrentIsolationScope(): void
     {
         SentryFacade::withScope(static function (IsolationScope $scope): void {
