@@ -10,6 +10,8 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Queue\Job as JobContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Connectors\ConnectorInterface;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Queue\Jobs\Job;
@@ -436,6 +438,36 @@ class QueueIntegrationTest extends TestCase
         $traceContext = $transaction->getContexts()['trace'];
 
         $this->assertEquals('queue.process', $traceContext['op']);
+    }
+
+    /**
+     * @define-env withTracingEnabled
+     */
+    #[DefineEnvironment('withTracingEnabled')]
+    public function testQueueJobRecordsReceiveLatencyInMilliseconds(): void
+    {
+        $payload = json_encode([
+            'uuid' => 'test-uuid',
+            'displayName' => QueueEventsTestJob::class,
+            'job' => QueueEventsTestJob::class,
+            'data' => [],
+            'sentry_publish_time' => microtime(true) - 0.5,
+        ]);
+
+        $job = new QueueEventsTestWorkerJob($this->app, $payload, 'redis', 'default');
+
+        $this->dispatchLaravelEvent(new JobProcessing('redis', $job));
+        $this->dispatchLaravelEvent(new JobProcessed('redis', $job));
+
+        $transaction = $this->getLastSentryEvent();
+
+        $this->assertNotNull($transaction);
+
+        $latency = $transaction->getContexts()['trace']['data']['messaging.message.receive.latency'] ?? null;
+
+        $this->assertIsFloat($latency);
+        $this->assertGreaterThanOrEqual(400.0, $latency);
+        $this->assertLessThan(5000.0, $latency);
     }
 
     protected function withQueueJobTracingDisabled($app): void
