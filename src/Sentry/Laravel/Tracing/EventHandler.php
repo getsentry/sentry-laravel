@@ -57,13 +57,6 @@ class EventHandler
     private $traceSqlQueryOriginTreshHoldMs;
 
     /**
-     * Indicates if we should trace queue job spans.
-     *
-     * @var bool
-     */
-    private $traceQueueJobs;
-
-    /**
      * Indicates if we should trace queue jobs as separate transactions.
      *
      * @var bool
@@ -93,7 +86,6 @@ class EventHandler
         $this->traceSqlQueryOrigin = ($config['sql_origin'] ?? true) === true;
         $this->traceSqlQueryOriginTreshHoldMs = $config['sql_origin_threshold_ms'] ?? 100;
 
-        $this->traceQueueJobs = ($config['queue_jobs'] ?? false) === true;
         $this->traceQueueJobsAsTransactions = ($config['queue_job_transactions'] ?? false) === true;
     }
 

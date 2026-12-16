@@ -18,6 +18,7 @@ use Laravel\Ai\Contracts\RemembersConversations as RemembersConversationsContrac
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\AgentPrompted;
+use Laravel\Ai\Events\ClassificationFailed;
 use Laravel\Ai\Events\Classifying;
 use Laravel\Ai\Events\InvokingTool;
 use Laravel\Ai\Events\PromptingAgent;
@@ -192,6 +193,26 @@ class ClassificationIntegrationTest extends TestCase
         $this->classifyWithTypeSafe();
 
         $this->assertNull($this->findEvaluateSpan($transaction));
+    }
+
+    public function testFailureBeforeHttpFinishesSpanAndRestoresParent(): void
+    {
+        if (!class_exists(ClassificationFailed::class)) {
+            $this->markTestSkipped('This version of laravel/ai does not dispatch ClassificationFailed.');
+        }
+
+        Classification::fake(function () {
+            throw new \InvalidArgumentException('Unsupported image format.');
+        });
+
+        $transaction = $this->startTransaction();
+
+        $this->assertInstanceOf(\InvalidArgumentException::class, $this->classifyExpectingFailure());
+
+        $span = $this->findEvaluateSpan($transaction);
+        $this->assertEquals(SpanStatus::internalError(), $span->getStatus());
+        $this->assertNotNull($span->getEndTimestamp());
+        $this->assertSame($transaction, $this->getSentryFromContainer()->getSpan());
     }
 
     public function testErrorResponseFinishesSpanWithHttpStatus(): void
