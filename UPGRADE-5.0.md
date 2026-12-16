@@ -104,6 +104,11 @@ the scope stay on that scope and are part of the events captured there, includin
 - `Sentry\Laravel\Features\Feature::shouldSendDefaultPii()` was removed. Read the `data_collection` option instead, for
   example `SentrySdk::getClient()->getOptions()->getDataCollection()->shouldCollectUserInfo()`.
 
+### `sentry:publish` command
+
+The deprecated `--without-javascript-sdk` option of `php artisan sentry:publish` was removed. It had no effect since the
+command stopped installing the JavaScript SDK. Remove the option from scripts that pass it, otherwise the command fails.
+
 ### `send_default_pii` replaced by `data_collection`
 
 The `send_default_pii` option (`SENTRY_SEND_DEFAULT_PII`) and the legacy data collection it controlled were removed. The
