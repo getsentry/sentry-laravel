@@ -3,7 +3,7 @@
 This guide lists the breaking changes in version 5.0 of the Sentry Laravel SDK.
 
 Version 5.0 requires `sentry/sentry` 5.0. Code that uses the PHP SDK directly should also follow the
-[PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/5.x/UPGRADE-5.0.md).
+[PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/master/UPGRADE-5.0.md).
 
 <details>
 <summary>Upgrading with an AI coding agent? Use this prompt.</summary>
@@ -365,7 +365,7 @@ longer exist are ignored, a published config file that still contains them keeps
 
 ### PHP SDK APIs that are often used in Laravel applications
 
-The [PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/5.x/UPGRADE-5.0.md) has the complete list and
+The [PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/master/UPGRADE-5.0.md) has the complete list and
 the details. These are the changes Laravel applications run into most often:
 
 - `SentrySdk::getCurrentHub()` was removed. Use `app('sentry')`, the `Sentry` facade or the `\Sentry\...()` functions.
