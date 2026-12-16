@@ -177,6 +177,51 @@ class LogLogsIntegrationTest extends TestCase
         $this->assertEquals('bar', $log->attributes()->get('foo')->getValue());
     }
 
+    public function testLogChannelInterpolatesPsr3PlaceholdersAndAddsTemplateAttributes(): void
+    {
+        $logger = Log::channel('sentry_logs');
+
+        $logger->info('Sold {count} snacks to {account}', [
+            'count' => 3,
+            'account' => 7,
+            'unused' => 'kept-as-attribute',
+        ]);
+
+        $logs = $this->getAndFlushCapturedLogs();
+
+        $this->assertCount(1, $logs);
+
+        $log = $logs[0];
+
+        $this->assertSame('Sold 3 snacks to 7', $log->getBody());
+        $this->assertSame('Sold {count} snacks to {account}', $log->attributes()->get('sentry.message.template')->getValue());
+        $this->assertSame(3, $log->attributes()->get('sentry.message.parameter.count')->getValue());
+        $this->assertSame(7, $log->attributes()->get('sentry.message.parameter.account')->getValue());
+        $this->assertNull($log->attributes()->get('sentry.message.parameter.unused'));
+        $this->assertSame('kept-as-attribute', $log->attributes()->get('unused')->getValue());
+        $this->assertSame('auto.log.monolog', $log->attributes()->get('sentry.origin')->getValue());
+    }
+
+    public function testLogChannelInterpolatesExceptionPlaceholderWithoutStackTrace(): void
+    {
+        $logger = Log::channel('sentry_logs');
+
+        $logger->error('Failed: {exception}', [
+            'exception' => new \RuntimeException('boom'),
+        ]);
+
+        $logs = $this->getAndFlushCapturedLogs();
+
+        $this->assertCount(1, $logs);
+
+        $log = $logs[0];
+
+        $this->assertSame('Failed: RuntimeException: boom', $log->getBody());
+        $this->assertSame('Failed: {exception}', $log->attributes()->get('sentry.message.template')->getValue());
+        $this->assertSame('RuntimeException: boom', $log->attributes()->get('sentry.message.parameter.exception')->getValue());
+        $this->assertNull($log->attributes()->get('exception'));
+    }
+
     /** @return \Sentry\Logs\Log[] */
     private function getAndFlushCapturedLogs(): array
     {
