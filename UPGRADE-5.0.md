@@ -98,12 +98,15 @@ Jobs that run synchronously, with the `sync` queue driver or `dispatchSync()`, n
 run in the scope of the request, command or job that dispatched them, so their breadcrumbs and everything they set on
 the scope stay on that scope and are part of the events captured there, including the exception of a job that threw.
 
-### Removed deprecated methods
+### Removed deprecated methods and options
 
 - `Sentry\Laravel\Integration::sentryW3CTracingMeta()` was removed. It already returned an empty string.
 - `Sentry\Laravel\BaseServiceProvider::couldHavePerformanceTracingEnabled()` was removed.
 - `Sentry\Laravel\Features\Feature::shouldSendDefaultPii()` was removed. Read the `data_collection` option instead, for
   example `SentrySdk::getClient()->getOptions()->getDataCollection()->shouldCollectUserInfo()`.
+- Legacy flat breadcrumb configuration keys (`breadcrumbs.sql_queries`, `breadcrumbs.logs`,
+  `breadcrumbs.octane_tick_info`, and `breadcrumbs.octane_task_info`) are no longer read. Use the nested `breadcrumbs`
+  array in `config/sentry.php` instead.
 
 ### `sentry:publish` command
 

@@ -116,10 +116,10 @@ class EventHandler
     {
         $this->container = $container;
 
-        $this->recordSqlQueries = ($config['breadcrumbs.sql_queries'] ?? $config['breadcrumbs']['sql_queries'] ?? true) === true;
-        $this->recordLaravelLogs = ($config['breadcrumbs.logs'] ?? $config['breadcrumbs']['logs'] ?? true) === true;
-        $this->recordOctaneTickInfo = ($config['breadcrumbs.octane_tick_info'] ?? $config['breadcrumbs']['octane_tick_info'] ?? true) === true;
-        $this->recordOctaneTaskInfo = ($config['breadcrumbs.octane_task_info'] ?? $config['breadcrumbs']['octane_task_info'] ?? true) === true;
+        $this->recordSqlQueries = ($config['breadcrumbs']['sql_queries'] ?? true) === true;
+        $this->recordLaravelLogs = ($config['breadcrumbs']['logs'] ?? true) === true;
+        $this->recordOctaneTickInfo = ($config['breadcrumbs']['octane_tick_info'] ?? true) === true;
+        $this->recordOctaneTaskInfo = ($config['breadcrumbs']['octane_task_info'] ?? true) === true;
     }
 
     /**
