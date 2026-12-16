@@ -32,9 +32,27 @@ abstract class BaseServiceProvider extends ServiceProvider
      */
     protected function hasSpotlightEnabled(): bool
     {
+        if ($this->app->bound(Sentry::class)) {
+            return $this->app->make(Sentry::class)->getClient()->getOptions()->isSpotlightEnabled();
+        }
+
         $config = $this->getUserConfig();
 
-        return ($config['spotlight'] ?? false) === true;
+        if (array_key_exists('spotlight', $config)) {
+            $spotlight = $config['spotlight'];
+        } else {
+            $spotlight = $_SERVER['SENTRY_SPOTLIGHT'] ?? false;
+        }
+
+        if (empty($spotlight)) {
+            return false;
+        }
+
+        if (\is_string($spotlight) && filter_var($spotlight, \FILTER_VALIDATE_URL) !== false) {
+            return true;
+        }
+
+        return filter_var($spotlight, \FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
