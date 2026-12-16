@@ -106,7 +106,6 @@ class HttpClientIntegration extends Feature
                     ->setData(array_merge([
                         'url' => $partialUri,
                         // See: https://develop.sentry.dev/sdk/performance/span-data-conventions/#http
-                        'http.fragment' => $fullUri->getFragment(),
                         'http.request.method' => $event->request->method(),
                         'http.request.body.size' => $request->getBody()->getSize(),
                     ], $this->collectUrlData($fullUri), HttpSpanDataCollector::collectPsr7Request($options, HttpMessageType::outgoingRequest(), $request)))
@@ -168,7 +167,6 @@ class HttpClientIntegration extends Feature
             array_merge([
                 'url' => $this->getPartialUri($fullUri),
                 // See: https://develop.sentry.dev/sdk/performance/span-data-conventions/#http
-                'http.fragment' => $fullUri->getFragment(),
                 'http.request.method' => $event->request->method(),
                 'http.response.status_code' => $event->response->status(),
                 'http.request.body.size' => $event->request->toPsrRequest()->getBody()->getSize(),
@@ -189,7 +187,6 @@ class HttpClientIntegration extends Feature
             array_merge([
                 'url' => $this->getPartialUri($fullUri),
                 // See: https://develop.sentry.dev/sdk/performance/span-data-conventions/#http
-                'http.fragment' => $fullUri->getFragment(),
                 'http.request.method' => $event->request->method(),
                 'http.request.body.size' => $event->request->toPsrRequest()->getBody()->getSize(),
             ], $this->collectUrlData($fullUri))
@@ -207,6 +204,11 @@ class HttpClientIntegration extends Feature
         $queryString = HttpUrlCollector::collectQueryString($options, $uri->getQuery());
         if ($queryString !== null) {
             $data['http.query'] = $queryString;
+        }
+
+        $fragment = $uri->getFragment();
+        if ($fragment !== '') {
+            $data['http.fragment'] = $fragment;
         }
 
         $fullUrl = HttpUrlCollector::collect($options, $uri);
