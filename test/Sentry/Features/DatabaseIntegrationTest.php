@@ -32,6 +32,45 @@ class DatabaseIntegrationTest extends TestCase
         ]);
     }
 
+    protected function usesMySQLWithStringPort($app): void
+    {
+        $app['config']->set('database.default', 'mysql_string_port');
+        $app['config']->set('database.connections.mysql_string_port', [
+            'driver' => 'mysql',
+            'host' => 'host-mysql',
+            'port' => ' 5432 ',
+            'username' => 'user-mysql',
+            'password' => 'password',
+            'database' => 'db-mysql',
+        ]);
+    }
+
+    protected function usesMySQLWithInvalidPort($app): void
+    {
+        $app['config']->set('database.default', 'mysql_invalid_port');
+        $app['config']->set('database.connections.mysql_invalid_port', [
+            'driver' => 'mysql',
+            'host' => 'host-mysql',
+            'port' => 'invalid',
+            'username' => 'user-mysql',
+            'password' => 'password',
+            'database' => 'db-mysql',
+        ]);
+    }
+
+    protected function usesMySQLWithEmptyPort($app): void
+    {
+        $app['config']->set('database.default', 'mysql_empty_port');
+        $app['config']->set('database.connections.mysql_empty_port', [
+            'driver' => 'mysql',
+            'host' => 'host-mysql',
+            'port' => '',
+            'username' => 'user-mysql',
+            'password' => 'password',
+            'database' => 'db-mysql',
+        ]);
+    }
+
     protected function usesInMemorySqlite($app): void
     {
         $app['config']->set('database.default', 'inmemory');
@@ -54,7 +93,7 @@ class DatabaseIntegrationTest extends TestCase
         $this->assertEquals($query, $span->getDescription());
         $this->assertEquals('db.sql.query', $span->getOp());
         $this->assertEquals('host-mysql', $span->getData()['server.address']);
-        $this->assertEquals(3306, $span->getData()['server.port']);
+        $this->assertSame(3306, $span->getData()['server.port']);
     }
 
     /**
@@ -70,7 +109,40 @@ class DatabaseIntegrationTest extends TestCase
         $this->assertEquals($query, $span->getDescription());
         $this->assertEquals('db.sql.query', $span->getOp());
         $this->assertEquals('host-mysqlurl', $span->getData()['server.address']);
-        $this->assertEquals(3307, $span->getData()['server.port']);
+        $this->assertSame(3307, $span->getData()['server.port']);
+    }
+
+    /**
+     * @define-env usesMySQLWithStringPort
+     */
+    #[DefineEnvironment('usesMySQLWithStringPort')]
+    public function testStringPortIsNormalizedToInteger(): void
+    {
+        $span = $this->executeQueryAndRetrieveSpan('SELECT 1');
+
+        $this->assertSame(5432, $span->getData()['server.port']);
+    }
+
+    /**
+     * @define-env usesMySQLWithEmptyPort
+     */
+    #[DefineEnvironment('usesMySQLWithEmptyPort')]
+    public function testEmptyStringPortIsNormalizedToNull(): void
+    {
+        $span = $this->executeQueryAndRetrieveSpan('SELECT 1');
+
+        $this->assertNull($span->getData()['server.port']);
+    }
+
+    /**
+     * @define-env usesMySQLWithInvalidPort
+     */
+    #[DefineEnvironment('usesMySQLWithInvalidPort')]
+    public function testInvalidPortIsNormalizedToNull(): void
+    {
+        $span = $this->executeQueryAndRetrieveSpan('SELECT 1');
+
+        $this->assertNull($span->getData()['server.port']);
     }
 
     /**

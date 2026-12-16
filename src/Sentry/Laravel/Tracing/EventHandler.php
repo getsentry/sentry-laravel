@@ -176,7 +176,7 @@ class EventHandler
                 'db.name' => $query->connection->getDatabaseName(),
                 'db.system' => $query->connection->getDriverName(),
                 'server.address' => $query->connection->getConfig('host'),
-                'server.port' => $query->connection->getConfig('port'),
+                'server.port' => $this->normalizePort($query->connection->getConfig('port')),
             ])
             ->setOrigin('auto.db')
             ->setDescription($query->sql)
@@ -195,6 +195,24 @@ class EventHandler
         }
 
         $parentSpan->startChild($context);
+    }
+
+    /**
+     * @param mixed $port
+     */
+    private function normalizePort($port): ?int
+    {
+        if (is_string($port)) {
+            $port = trim($port);
+
+            if (!ctype_digit($port)) {
+                return null;
+            }
+
+            $port = (int) $port;
+        }
+
+        return is_int($port) && $port > 0 ? $port : null;
     }
 
     protected function responsePreparedHandler(RoutingEvents\ResponsePrepared $event): void
