@@ -3,7 +3,98 @@
 This guide lists the breaking changes in version 5.0 of the Sentry Laravel SDK.
 
 Version 5.0 requires `sentry/sentry` 5.0. Code that uses the PHP SDK directly should also follow the
-[PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/5.x/UPGRADE-5.0.md).
+[PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/master/UPGRADE-5.0.md).
+
+<details>
+<summary>Upgrading with an AI coding agent? Use this prompt.</summary>
+
+```text
+Upgrade this project from version 4 to version 5 of the Sentry Laravel SDK (sentry/sentry-laravel).
+
+1. Run `composer require "sentry/sentry-laravel:^5.0@RC" --with-all-dependencies`. If Composer's
+   `post-autoload-dump` script (`php artisan package:discover`) fails because application boot code
+   (for example in a service provider) still calls version 4 APIs, continue with the upgrade and
+   re-run `php artisan package:discover` once the code is updated.
+2. Read vendor/sentry/sentry-laravel/UPGRADE-5.0.md completely. It is the source of truth for every
+   breaking change. If the project also uses the PHP SDK directly (the Sentry\ namespace or the
+   \Sentry\...() helper functions), read vendor/sentry/sentry/UPGRADE-5.0.md as well. Version 5 is
+   newer than what you know about these SDKs, so do not rely on your memory of their API. When the
+   guides do not cover something, read the code in vendor/sentry/sentry-laravel/src and
+   vendor/sentry/sentry/src instead of guessing.
+3. Search the whole project for usages of the SDK: config/sentry.php, the SENTRY_* variables in the
+   .env files, bootstrap/app.php and the exception handler, the `sentry` and `sentry_logs` log
+   channels (and any custom Sentry Monolog handlers) in config/logging.php, the Sentry facade,
+   app('sentry'), type-hints on Sentry\State\HubInterface, everything from the Sentry\ namespace,
+   the \Sentry\...() helper functions, traces_sampler and before_send* callbacks, classes that
+   extend SDK types such as SentryHandler, and scripts or CI workflows that invoke sentry:publish.
+4. Apply the changes from the guides to every usage you found.
+5. Run `php artisan package:discover` if it failed in step 1, then run the static analysis and the
+   tests of the project, if it has them, and fix what the upgrade broke.
+
+Some changes do not cause an error, so nothing will point you to them. Check each of these explicitly:
+
+- Removed options and legacy flat breadcrumb keys (breadcrumbs.sql_queries, breadcrumbs.logs,
+  breadcrumbs.octane_tick_info, breadcrumbs.octane_task_info) are ignored silently. Compare every
+  option in config/sentry.php with the guide. If the project has no published config file, check
+  the SENTRY_* environment variables instead.
+- The send_default_pii option is gone, and the defaults of the data_collection option collect more
+  data than before, whichever value send_default_pii had. What gets collected is a privacy decision
+  that is mine to make: apply the restrictive configuration from the guide, which is the closest to
+  the old behavior, and list what I could enable on top of it. This only applies if data_collection
+  is missing from config/sentry.php or set to null, which is what a config file published with
+  version 4 contains. If the project already configures data_collection, send_default_pii was
+  already ignored and the existing data_collection configuration keeps applying, so only remove
+  send_default_pii.
+- The breadcrumbs.sql_bindings and tracing.sql_bindings options are gone. A config file that was
+  published before no longer reads SENTRY_TRACE_SQL_BINDINGS_ENABLED until data_collection is added
+  to it. If the project already configures data_collection, these options were already ignored, so
+  only remove them.
+- The max_request_body_size value none is no longer valid and falls back to medium, which collects
+  request bodies. Replace it with never. Also note that Spotlight URLs with a path no longer have
+  /stream appended, and max_value_length now defaults to null (no truncation) instead of 1024.
+- HTTP transaction names are now prefixed with the HTTP method (for example `GET /up` and
+  `GET /api/orders/{order}`). Update ignore_transactions entries in config/sentry.php (including
+  the 4.x defaults `'/up'` and `'/^\/(horizon|telescope|_debugbar)(\/|$)/'`) so they match the
+  method prefix, and update any traces_sampler callbacks that match on transaction name or read
+  `url` from transaction context data (which is now `url.path`).
+- The client is never null anymore. Remove the null checks, and tell me where one of them was used
+  to detect that the SDK is not configured (check
+  `$client instanceof \Sentry\NoOpClient || $client->getOptions()->getDsn() === null` instead,
+  since Laravel still binds a `Sentry\Client` with a `null` DSN when no DSN is configured).
+- Sentry\Metrics\Metrics and \Sentry\metrics() still exist, but they are a different API now
+  (replacing TraceMetrics). Code that calls the old Metrics API still has to be migrated.
+- Event processors no longer run for check-ins, logs and metrics. If one of them filters or scrubs
+  that data, move the logic to before_send_check_in, before_send_log or before_send_metric.
+- Sentry\Monolog\LogsHandler and Sentry\Monolog\LogToSentryIssueHandler skip records that contain a
+  Throwable in context['exception']. When replacing the removed Sentry\Monolog\Handler, pair them
+  with Sentry\Monolog\ExceptionToSentryIssueHandler so logged exceptions are not silently dropped.
+- Do not pass SentrySdk::getIsolationScope() into long-lived factories or middleware such as
+  GuzzleTracingMiddleware::trace(), as that pins a single scope across requests; omit the argument
+  so the active isolation scope is resolved per request. Move boot-time scope data that should
+  apply to every request or job in long-running workers (such as Octane or queue workers) to
+  getGlobalScope().
+- Check before_send callbacks that filter on exception mechanism type `generic` (SDK captures now
+  use `auto.function.laravel.exception_handler`, `auto.log.laravel`, or
+  `auto.db.laravel.model_violation`) and before_send_log callbacks that read the
+  `sentry.trace.parent_span_id` attribute (use `Log::getSpanId()` instead).
+- Jobs that run synchronously no longer get a scope of their own. Tell me where a job sets tags, the
+  user or other scope data and can run with the sync driver or dispatchSync().
+- The enable_logs and enable_metrics options are gone, so logs and metrics are sent whenever their
+  APIs or the sentry_logs log channel are used. Tell me if the project relied on SENTRY_ENABLE_LOGS
+  or SENTRY_ENABLE_METRICS to turn them off in some environments.
+
+When you are done, give me a summary of what you changed and a separate list of what I have to
+decide or check myself. Include the changes that affect what shows up in Sentry: transactions with
+HTTP status codes 301, 305-399, or 401-404 are no longer sent by default, HTTP transactions and
+route-named errors are prefixed with the HTTP method, HTTP server transactions use `url.path` and
+other convention-compliant URL attributes instead of `url`, SDK-captured exceptions use specific
+mechanism types instead of `generic`, error events can get a different transaction name, logs carry
+a `span_id` instead of `sentry.trace.parent_span_id` and `sentry_logs` interpolates PSR-3
+placeholders, duplicate captures of the same Throwable within a runtime context are discarded by
+DedupeIntegration, and the events of failed queue jobs and of sync jobs carry different scope data.
+```
+
+</details>
 
 ## Breaking Changes
 
@@ -32,6 +123,8 @@ Its state now lives in a global scope and an isolation scope.
     service provider boots without a DSN configured it still binds a `Sentry\Client` whose DSN is `null`. To check
     whether Sentry is configured, replace `getClient() === null` with
     `$client instanceof \Sentry\NoOpClient || $client->getOptions()->getDsn() === null`.
+  - `getLastEventId()` now only tracks error and message events (`EventType::event()`) and keeps the previous ID when
+    an event is dropped, instead of being overwritten or cleared by transactions, check-ins, or dropped events.
   - `addBreadcrumb()` returns `void` instead of `bool`.
   - `pushScope()` returns the pushed `Sentry\State\IsolationScope`.
   - `setSpan()` returns the `Sentry` instance.
@@ -108,7 +201,19 @@ the scope stay on that scope and are part of the events captured there, includin
   example `SentrySdk::getClient()->getOptions()->getDataCollection()->shouldCollectUserInfo()`.
 - Legacy flat breadcrumb configuration keys (`breadcrumbs.sql_queries`, `breadcrumbs.logs`,
   `breadcrumbs.octane_tick_info`, and `breadcrumbs.octane_task_info`) are no longer read. Use the nested `breadcrumbs`
-  array in `config/sentry.php` instead.
+  array in `config/sentry.php` instead:
+
+  ```php
+  // Before (4.x)
+  'breadcrumbs.sql_queries' => false,
+  'breadcrumbs.logs' => false,
+
+  // After (5.0)
+  'breadcrumbs' => [
+      'sql_queries' => false,
+      'logs' => false,
+  ],
+  ```
 
 ### `sentry:publish` command
 
@@ -200,15 +305,18 @@ longer exist are ignored, a published config file that still contains them keeps
   application terminates. To stop sending them, return `null` from the `before_send_log` or `before_send_metric`
   callback.
 - `context_lines` was removed. Use `data_collection.frame_context_lines`.
-- `max_value_length` was removed, the PHP SDK no longer truncates the data of the events.
+- `max_value_length` now defaults to `null` instead of `1024`, so serialized string values are no longer truncated by
+  default. `Options::getMaxValueLength()` returns `?int` and `Options::setMaxValueLength()` accepts `?int`. Set
+  `max_value_length` to a positive integer (for example `1024`) to opt back into truncation.
 - `strict_trace_propagation` was removed. Use `strict_trace_continuation`.
 - `attach_metric_code_locations` and `before_send_metrics` were removed. Use `before_send_metric` to filter the metrics
   sent with `\Sentry\metrics()`.
 - The `max_request_body_size` value `none` was renamed to `never`. A config that still passes `none` falls back to the
   default `medium`, so request bodies are collected until the value is changed.
-- `trace_ignore_status_codes` now defaults to `[404]`, so transactions for responses with a 404 status code are no
-  longer sent. This also covers matched routes that respond with a 404, for example through `abort(404)` or a missing
-  route model binding. Set the option to `[]` to keep sending them.
+- `trace_ignore_status_codes` now defaults to `[301, [305, 399], [401, 404]]`, so transactions for responses with status
+  codes `301`, `305`–`399`, or `401`–`404` are no longer sent by default. This also covers matched routes that respond
+  with those status codes, for example through `abort(403)`, `abort(404)`, a missing route model binding, or a permanent
+  redirect. Set the option to `[]` to keep sending them.
 
 ### Changes to the data sent to Sentry
 
@@ -216,7 +324,21 @@ longer exist are ignored, a published config file that still contains them keeps
   `GET /api/orders/{order}` and `POST /api/orders/{order}` instead of `/api/orders/{order}`). Update `ignore_transactions`
   in a published `config/sentry.php` (including the 4.x defaults `'/up'` and `'/^\/(horizon|telescope|_debugbar)(\/|$)/'`
   as well as any custom entries), along with Sentry alerts or dashboards that match on transaction name, to account for
-  the HTTP method prefix.
+  the HTTP method prefix:
+
+  ```php
+  // Before (4.x)
+  'ignore_transactions' => [
+      '/up',
+      '/^\/(horizon|telescope|_debugbar)(\/|$)/',
+  ],
+
+  // After (5.0)
+  'ignore_transactions' => [
+      '/^([A-Z]+ )?\/up$/',
+      '/^([A-Z]+ )?\/(horizon|telescope|_debugbar)(\/|$)/',
+  ],
+  ```
 - Error events that Laravel did not name after a matched route get the name of the active transaction as their
   `transaction`, for example the transaction of a queue job, and otherwise the path of the request URL. In 4.x these
   events usually had no `transaction`.
@@ -228,7 +350,13 @@ longer exist are ignored, a published config file that still contains them keeps
   `sentry.trace.parent_span_id` attribute. This applies to the `sentry_logs` log channel and `\Sentry\logger()`.
   `before_send_log` callbacks that read the attribute have to use `Log::getSpanId()`, and searches or alerts in Sentry
   that filter on the attribute have to be changed.
-
+- The `sentry_logs` log channel now replaces PSR-3 placeholders (such as `{user}`) in log messages with the matching
+  context values, attaching the original template as `sentry.message.template` and parameter values as
+  `sentry.message.parameter.<name>`. Its `sentry.origin` attribute also changed from `auto.logger.monolog` to
+  `auto.log.monolog`.
+- `Sentry\Integration\DedupeIntegration` is now enabled by default in the PHP SDK. Capturing the same `\Throwable`
+  instance more than once within the same runtime context discards subsequent captures instead of sending duplicate
+  error events.
 - Exceptions captured by the SDK no longer use the `generic` exception mechanism type. They follow the
   [Trace Origin](https://develop.sentry.dev/sdk/telemetry/traces/trace-origin/) naming scheme instead:
   - `auto.function.laravel.exception_handler` for exceptions reported through `Integration::handles()` or
@@ -241,7 +369,7 @@ longer exist are ignored, a published config file that still contains them keeps
 
 ### PHP SDK APIs that are often used in Laravel applications
 
-The [PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/5.x/UPGRADE-5.0.md) has the complete list and
+The [PHP SDK upgrade guide](https://github.com/getsentry/sentry-php/blob/master/UPGRADE-5.0.md) has the complete list and
 the details. These are the changes Laravel applications run into most often:
 
 - `SentrySdk::getCurrentHub()` was removed. Use `app('sentry')`, the `Sentry` facade or the `\Sentry\...()` functions.
@@ -253,7 +381,11 @@ the details. These are the changes Laravel applications run into most often:
 - `\Sentry\getW3CTraceparent()` was removed. Use `\Sentry\getTraceparent()`.
 - The `segment` of the user was removed. A `segment` key passed to `setUser()` is stored as user metadata instead, use
   a tag or a context for it.
+- `ClientBuilder::setLogger()` and `ClientBuilder::getLogger()` were removed. Pass the PSR-3 logger through the
+  `logger` option instead.
 - `Sentry\Monolog\Handler` was removed, and `Sentry\Monolog\BreadcrumbHandler`,
   `Sentry\Monolog\LogToSentryIssueHandler` and `Sentry\Monolog\ExceptionToSentryIssueHandler` no longer take a
   `HubInterface` as their first constructor argument. Update the log channels in `config/logging.php` that create these
-  handlers themselves.
+  handlers themselves. Because `Sentry\Monolog\LogsHandler` and `Sentry\Monolog\LogToSentryIssueHandler` skip records
+  with a `\Throwable` in `context['exception']`, pair them with `Sentry\Monolog\ExceptionToSentryIssueHandler` when
+  replacing `Sentry\Monolog\Handler` so logged exceptions are not silently dropped.
