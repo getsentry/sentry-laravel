@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.32.0
+
+The Sentry SDK team is happy to announce the immediate availability of Sentry Laravel SDK v4.32.0.
+
+### Features
+
+- Print a setup hint pointing to the bundled `SETUP_CHECKLIST.md` when a coding agent runs an Artisan command while Sentry setup is incomplete. Set `SENTRY_AGENT_HINTS=0` to disable the hint. [(#1299)](https://github.com/getsentry/sentry-laravel/pull/1299), [(#1344)](https://github.com/getsentry/sentry-laravel/pull/1344)
+
+### Bug Fixes
+
+- Release the profiler when a transaction for an unmatched route is discarded, so the Excimer timer does not stay active until garbage collection in long-running workers such as Laravel Octane or FrankenPHP. [(#1345)](https://github.com/getsentry/sentry-laravel/pull/1345)
+- Finish `notification.send` spans with an `internal_error` status and restore the parent span when a notification fails (`NotificationFailed`). [(#1279)](https://github.com/getsentry/sentry-laravel/pull/1279)
+- Finish `view.render` spans with an `internal_error` status and restore the parent span when rendering a view throws an exception. [(#1288)](https://github.com/getsentry/sentry-laravel/pull/1288)
+- Finish `laravel/ai` tool and embeddings spans with an `internal_error` status and restore the parent span when they fail (`ToolFailed`, `EmbeddingsFailed`). [(#1287)](https://github.com/getsentry/sentry-laravel/pull/1287)
+- Finish `laravel/ai` classification spans and restore the parent span when a provider fails before sending an HTTP request (`ClassificationFailed`). [(#1315)](https://github.com/getsentry/sentry-laravel/pull/1315)
+- Preserve token usage and messages from completed model steps when a multi-step `laravel/ai` invocation fails on a later request. [(#1316)](https://github.com/getsentry/sentry-laravel/pull/1316)
+
+### Misc
+
+- Bump the PHP SDK to version `4.40.0`
+
 ## 4.31.0
 
 The Sentry SDK team is happy to announce the immediate availability of Sentry Laravel SDK v4.31.0.
