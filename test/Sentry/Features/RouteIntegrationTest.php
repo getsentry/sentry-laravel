@@ -5,6 +5,8 @@ namespace Sentry\Laravel\Tests\Features;
 use Illuminate\Routing\Router;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
 use Sentry\Laravel\Tests\TestCase;
+use Sentry\Profiling\Profile;
+use Sentry\Profiling\ProfilerInterface;
 
 class RouteIntegrationTest extends TestCase
 {
@@ -73,5 +75,47 @@ class RouteIntegrationTest extends TestCase
         $this->get('/sentry/non-existent-route')->assertNotFound();
 
         $this->assertSentryTransactionCount(0);
+    }
+
+    public function testProfilerIsReleasedForUndefinedRoute(): void
+    {
+        $this->resetApplicationWithConfig([
+            'sentry.traces_sample_rate' => 1.0,
+            'sentry.profiles_sample_rate' => 1.0,
+            'sentry.profiler_factory' => static function (): ProfilerInterface {
+                return new RouteIntegrationTestProfiler();
+            },
+        ]);
+
+        RouteIntegrationTestProfiler::$released = false;
+
+        $this->get('/sentry/non-existent-route')->assertNotFound();
+
+        $this->assertSentryTransactionCount(0);
+        $this->assertTrue(RouteIntegrationTestProfiler::$released);
+    }
+}
+
+class RouteIntegrationTestProfiler implements ProfilerInterface
+{
+    /** @var bool */
+    public static $released = false;
+
+    public function start(): void
+    {
+    }
+
+    public function stop(): void
+    {
+    }
+
+    public function getProfile(): ?Profile
+    {
+        return null;
+    }
+
+    public function __destruct()
+    {
+        self::$released = true;
     }
 }
