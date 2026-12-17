@@ -28,8 +28,10 @@ Its state now lives in a global scope and an isolation scope.
 - `app('sentry')->captureException()`, `Sentry::captureException()`, `getLastEventId()`, `configureScope()`,
   `withScope()`, `pushScope()`/`popScope()`, `startTransaction()`, `getSpan()`/`setSpan()` and `getTransaction()`
   keep working through `Sentry`. The differences to the Hub are:
-  - `getClient()` never returns `null`. When Sentry is not configured it returns a `Sentry\NoOpClient`, so
-    replace `getClient() === null` checks with `getClient() instanceof \Sentry\NoOpClient`.
+  - `getClient()` never returns `null`. When no client is bound it returns a `Sentry\NoOpClient`; when the Laravel
+    service provider boots without a DSN configured it still binds a `Sentry\Client` whose DSN is `null`. To check
+    whether Sentry is configured, replace `getClient() === null` with
+    `$client instanceof \Sentry\NoOpClient || $client->getOptions()->getDsn() === null`.
   - `addBreadcrumb()` returns `void` instead of `bool`.
   - `pushScope()` returns the pushed `Sentry\State\IsolationScope`.
   - `setSpan()` returns the `Sentry` instance.
