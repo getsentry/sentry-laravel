@@ -8,7 +8,9 @@ use Sentry\Options;
 
 class AgentHintTest extends TestCase
 {
-    private const ENV_VARS = ['CI', 'SENTRY_AGENT_HINTS', 'SENTRY_AGENT_HINT_SHOWN', 'GIT_CEILING_DIRECTORIES', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'AI_AGENT', 'CLAUDECODE', 'CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CURSOR_AGENT', 'GEMINI_CLI'];
+    private const HINT_SUFFIX = ' (hide with SENTRY_AGENT_HINTS=0). After reviewing the checklist, mark the setup complete as described in the final section.';
+
+    private const ENV_VARS = ['CI', 'SENTRY_AGENT_HINTS', 'SENTRY_AGENT_HINT_SHOWN', 'GIT_CEILING_DIRECTORIES', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'AI_AGENT', 'ANTIGRAVITY_AGENT', 'CLAUDECODE', 'CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CURSOR_AGENT', 'GEMINI_CLI'];
 
     /**
      * @var string
@@ -69,7 +71,7 @@ class AgentHintTest extends TestCase
     public function testLineForTracingAndLogsOff(): void
     {
         $this->assertSame(
-            "[sentry] Sentry will get errors from this app but not the request trace around them, and none of its logs. The checklist shows what to change. If you're setting up Sentry, it is strongly recommended to check your setup against Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist} (hide with SENTRY_AGENT_HINTS=0)",
+            "[sentry] Sentry will get errors from this app but not the request trace around them, and none of its logs. The checklist shows what to change. If you're setting up Sentry, it is strongly recommended to check your setup against Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist}" . self::HINT_SUFFIX,
             $this->line(['dsn' => 'https://key@example.com/1'])
         );
     }
@@ -111,7 +113,7 @@ class AgentHintTest extends TestCase
         putenv($env);
 
         $this->assertSame(
-            "[sentry] {$expected} Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist} (hide with SENTRY_AGENT_HINTS=0)",
+            "[sentry] {$expected} Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist}" . self::HINT_SUFFIX,
             $this->line(['dsn' => 'https://key@example.com/1'] + $options, $logsSetUp)
         );
     }
@@ -161,6 +163,7 @@ class AgentHintTest extends TestCase
 
     public static function agentEnvDataProvider(): \Generator
     {
+        yield ['ANTIGRAVITY_AGENT=1'];
         yield ['CLAUDECODE=1'];
         yield ['CURSOR_AGENT=1'];
         yield ['GEMINI_CLI=1'];
@@ -291,7 +294,7 @@ PHP
 
         $this->assertSame("app output\n", $stdout);
         $this->assertSame(
-            "app shutdown\n[sentry] No DSN is set, so this run sends nothing to Sentry. When one is set: Sentry will get errors from this app but not the request trace around them, and none of its logs. The checklist shows what to change. If you're setting up Sentry, it is strongly recommended to check your setup against Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist} (hide with SENTRY_AGENT_HINTS=0)\n",
+            "app shutdown\n[sentry] No DSN is set, so this run sends nothing to Sentry. When one is set: Sentry will get errors from this app but not the request trace around them, and none of its logs. The checklist shows what to change. If you're setting up Sentry, it is strongly recommended to check your setup against Sentry's official setup checklist, included in the sentry/sentry-laravel package you installed: {$this->checklist}" . self::HINT_SUFFIX . "\n",
             $stderr
         );
     }
