@@ -58,7 +58,9 @@ Some changes do not cause an error, so nothing will point you to them. Check eac
   method prefix, and update any traces_sampler callbacks that match on transaction name or read
   `url` from transaction context data (which is now `url.path`).
 - The client is never null anymore. Remove the null checks, and tell me where one of them was used
-  to detect that the SDK is not configured (use `instanceof \Sentry\NoOpClient` instead).
+  to detect that the SDK is not configured (check
+  `$client instanceof \Sentry\NoOpClient || $client->getOptions()->getDsn() === null` instead,
+  since Laravel still binds a `Sentry\Client` with a `null` DSN when no DSN is configured).
 - Sentry\Metrics\Metrics and \Sentry\metrics() still exist, but they are a different API now
   (replacing TraceMetrics). Code that calls the old Metrics API still has to be migrated.
 - Event processors no longer run for check-ins, logs and metrics. If one of them filters or scrubs
@@ -117,8 +119,10 @@ Its state now lives in a global scope and an isolation scope.
 - `app('sentry')->captureException()`, `Sentry::captureException()`, `getLastEventId()`, `configureScope()`,
   `withScope()`, `pushScope()`/`popScope()`, `startTransaction()`, `getSpan()`/`setSpan()` and `getTransaction()`
   keep working through `Sentry`. The differences to the Hub are:
-  - `getClient()` never returns `null`. When Sentry is not configured it returns a `Sentry\NoOpClient`, so
-    replace `getClient() === null` checks with `getClient() instanceof \Sentry\NoOpClient`.
+  - `getClient()` never returns `null`. When no client is bound it returns a `Sentry\NoOpClient`; when the Laravel
+    service provider boots without a DSN configured it still binds a `Sentry\Client` whose DSN is `null`. To check
+    whether Sentry is configured, replace `getClient() === null` with
+    `$client instanceof \Sentry\NoOpClient || $client->getOptions()->getDsn() === null`.
   - `getLastEventId()` now only tracks error and message events (`EventType::event()`) and keeps the previous ID when
     an event is dropped, instead of being overwritten or cleared by transactions, check-ins, or dropped events.
   - `addBreadcrumb()` returns `void` instead of `bool`.
