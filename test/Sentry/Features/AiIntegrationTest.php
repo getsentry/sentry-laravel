@@ -95,8 +95,10 @@ use Laravel\Ai\Events\StreamingAgent;
 use Laravel\Ai\Events\AgentStreamed;
 use Laravel\Ai\Events\InvokingTool;
 use Laravel\Ai\Events\ToolInvoked;
+use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Events\GeneratingEmbeddings;
 use Laravel\Ai\Events\EmbeddingsGenerated;
+use Laravel\Ai\Events\EmbeddingsFailed;
 use Sentry\Laravel\Tests\Features\AiStubs\TestAgent;
 use Sentry\Laravel\Tests\Features\AiStubs\TestAgentWithConfig;
 use Sentry\Laravel\Tests\Features\AiStubs\TestToolCall;
@@ -105,6 +107,7 @@ use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\Data\Usage;
 use Sentry\Laravel\Tests\Features\AiStubs\WeatherLookup;
 use Sentry\Laravel\Tests\TestCase;
+use Sentry\SentrySdk;
 use Sentry\Tracing\Span;
 use Sentry\Tracing\SpanStatus;
 
@@ -281,6 +284,27 @@ class AiIntegrationTest extends TestCase
         $this->assertArrayNotHasKey('gen_ai.tool.call.result', $data);
     }
 
+    public function testFailedToolFinishesItsSpan(): void
+    {
+        if (!class_exists(ToolFailed::class)) {
+            $this->markTestSkipped('laravel/ai does not dispatch ToolFailed before 0.11.');
+        }
+
+        $transaction = $this->startTransaction();
+        [$prompt] = $this->makePromptAndResponse();
+        $agent = new TestAgent();
+        $tool = new WeatherLookup();
+        $this->dispatchLaravelEvent(new PromptingAgent('inv-tf', $prompt));
+        $this->dispatchLlmHttpEvents();
+        $parentSpan = SentrySdk::getCurrentHub()->getSpan();
+        $this->dispatchLaravelEvent(new InvokingTool('inv-tf', 'tool-1', $agent, $tool, ['city' => 'Paris']));
+        $this->dispatchLaravelEvent(new ToolFailed('inv-tf', 'tool-1', $agent, $tool, ['city' => 'Paris'], new \RuntimeException('Lookup failed'), 0.0));
+        $toolSpan = $this->findSpanByOp($transaction, 'gen_ai.execute_tool');
+        $this->assertEquals(SpanStatus::internalError(), $toolSpan->getStatus());
+        $this->assertNotNull($toolSpan->getEndTimestamp());
+        $this->assertSame($parentSpan, SentrySdk::getCurrentHub()->getSpan());
+    }
+
     public function testStreamingAgentHasStreamingFlag(): void
     {
         $transaction = $this->startTransaction();
@@ -305,6 +329,23 @@ class AiIntegrationTest extends TestCase
         $this->assertEquals('text-embedding-3-small-2024', $data['gen_ai.response.model']);
         $this->assertEquals('openai', $data['gen_ai.provider.name']);
         $this->assertEquals(25, $data['gen_ai.usage.input_tokens']);
+    }
+
+    public function testFailedEmbeddingsFinishItsSpan(): void
+    {
+        if (!class_exists(EmbeddingsFailed::class)) {
+            $this->markTestSkipped('laravel/ai does not dispatch EmbeddingsFailed before 1.2.2.');
+        }
+
+        $transaction = $this->startTransaction();
+        [$provider, $prompt] = $this->makeEmbeddingsPromptAndResponse();
+        $parentSpan = SentrySdk::getCurrentHub()->getSpan();
+        $this->dispatchLaravelEvent(new GeneratingEmbeddings('emb-f', $provider, 'text-embedding-3-small', $prompt));
+        $this->dispatchLaravelEvent(new EmbeddingsFailed('emb-f', $provider, 'text-embedding-3-small', $prompt, new \RuntimeException('Rate limited')));
+        $span = $this->findSpanByOp($transaction, 'gen_ai.embeddings');
+        $this->assertEquals(SpanStatus::internalError(), $span->getStatus());
+        $this->assertNotNull($span->getEndTimestamp());
+        $this->assertSame($parentSpan, SentrySdk::getCurrentHub()->getSpan());
     }
 
     public function testEmbeddingsAfterAnAgentGetTheConversationId(): void

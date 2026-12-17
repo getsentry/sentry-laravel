@@ -88,7 +88,9 @@ class TestCommand extends Command
                     }
 
                     foreach ($stacktrace->getFrames() as $frame) {
-                        if (str_starts_with($frame->getAbsoluteFilePath(), __DIR__)) {
+                        $absoluteFilePath = $frame->getAbsoluteFilePath();
+
+                        if ($absoluteFilePath !== null && str_starts_with($absoluteFilePath, __DIR__)) {
                             $frame->setIsInApp(true);
                         }
                     }
@@ -139,6 +141,9 @@ class TestCommand extends Command
                 $this->command = $command;
             }
 
+            /**
+             * @param string|\Stringable $message
+             */
             public function log($level, $message, array $context = []): void
             {
                 // Only show debug, info and notice messages in verbose mode

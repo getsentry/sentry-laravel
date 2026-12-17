@@ -212,6 +212,12 @@ class Middleware
 
     private function discardTransaction(): void
     {
+        // A discarded transaction is never finished, so release its profiler here, otherwise
+        // the Excimer timer keeps sampling until the transaction is garbage collected.
+        if ($this->transaction !== null) {
+            $this->transaction->detachProfiler();
+        }
+
         $this->appSpan = null;
         $this->transaction = null;
         $this->didRouteMatch = false;

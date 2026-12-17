@@ -17,11 +17,18 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\AgentPrompted;
+use Laravel\Ai\Events\EmbeddingsFailed;
 use Laravel\Ai\Events\EmbeddingsGenerated;
 use Laravel\Ai\Events\GeneratingEmbeddings;
 use Laravel\Ai\Events\InvokingTool;
 use Laravel\Ai\Events\PromptingAgent;
+use Laravel\Ai\Events\StartingStep;
+use Laravel\Ai\Events\StepCompleted;
+use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Events\ToolInvoked;
+use Laravel\Ai\Gateway\StepResponse;
+use Laravel\Ai\Messages\AssistantMessage;
+use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Ai\Providers\Provider;
 use Laravel\Ai\Responses\AgentResponse;
@@ -108,8 +115,13 @@ class AiIntegration extends Feature
         $events->listen(\Laravel\Ai\Events\AgentStreamed::class, [$this, 'handleAgentPromptedForTracing']);
         $events->listen(\Laravel\Ai\Events\InvokingTool::class, [$this, 'handleInvokingToolForTracing']);
         $events->listen(\Laravel\Ai\Events\ToolInvoked::class, [$this, 'handleToolInvokedForTracing']);
+        $events->listen(\Laravel\Ai\Events\ToolFailed::class, [$this, 'handleToolFailedForTracing']);
         $events->listen(\Laravel\Ai\Events\GeneratingEmbeddings::class, [$this, 'handleGeneratingEmbeddingsForTracing']);
         $events->listen(\Laravel\Ai\Events\EmbeddingsGenerated::class, [$this, 'handleEmbeddingsGeneratedForTracing']);
+        $events->listen(\Laravel\Ai\Events\EmbeddingsFailed::class, [$this, 'handleEmbeddingsFailedForTracing']);
+
+        $events->listen(StartingStep::class, [$this, 'handleStartingStep']);
+        $events->listen(StepCompleted::class, [$this, 'handleStepCompleted']);
 
         if (class_exists(RequestSending::class)) {
             $events->listen(ResponseReceived::class, [$this, 'handleHttpResponseReceived']);
@@ -260,6 +272,50 @@ class AiIntegration extends Feature
         }
     }
 
+    public function handleStartingStep(StartingStep $event): void
+    {
+        $invocation = $this->invocations->get($event->invocationId);
+        if ($invocation === null || !$this->shouldCollectGenAiInputs()) {
+            return;
+        }
+
+        if ($event->stepNumber === 0) {
+            $input = $invocation->span->getData()['gen_ai.input.messages'] ?? null;
+            $invocation->stepInput = \is_string($input) ? $input : null;
+            return;
+        }
+
+        $invocation->stepInput = null;
+        $count = \count($event->messages);
+        $last = $event->messages[$count - 1] ?? null;
+        if ($last instanceof ToolResultMessage) {
+            $assistant = $event->messages[$count - 2] ?? null;
+            $invocation->stepInput = $this->truncateMessages(array_merge(
+                $assistant instanceof AssistantMessage ? $this->buildOutputMessages($assistant) : [],
+                $this->buildToolResultMessages($last->toolResults)
+            ));
+        }
+    }
+
+    public function handleStepCompleted(StepCompleted $event): void
+    {
+        $invocation = $this->invocations->get($event->invocationId);
+        if ($invocation === null || empty($invocation->chatSpans)) {
+            return;
+        }
+
+        // A later failure prevents AgentPrompted from supplying the final response.
+        $span = $invocation->chatSpans[\count($invocation->chatSpans) - 1];
+        $data = new AiSpanDataBag($span->getData());
+        $data->setTokenUsage($event->response->usage);
+        $data->set('gen_ai.response.model', $event->response->meta->model);
+        $data->set('gen_ai.response.finish_reasons', $event->response->finishReason->value);
+        if ($this->shouldCollectGenAiOutputs()) {
+            $data->set('gen_ai.output.messages', $this->truncateMessages($this->buildOutputMessages($event->response)));
+        }
+        $span->setData($data->toArray());
+    }
+
     public function handleHttpRequestSending(RequestSending $event): void
     {
         if (!$this->isTracingFeatureEnabled(self::FEATURE_KEY_CHAT)) {
@@ -293,6 +349,12 @@ class AiIntegration extends Feature
         $data->set('gen_ai.agent.name', $meta->agentName);
         $data->set('gen_ai.provider.name', $meta->providerName);
         $data->set('gen_ai.tool.definitions', $meta->toolDefinitions);
+
+        if ($this->shouldCollectGenAiInputs()) {
+            $data->set('gen_ai.input.messages', empty($invocation->chatSpans)
+                ? ($invocation->span->getData()['gen_ai.input.messages'] ?? null)
+                : $invocation->stepInput);
+        }
 
         $chatSpan = $invocation->span->startChild(
             SpanContext::make()
@@ -381,6 +443,21 @@ class AiIntegration extends Feature
         }
     }
 
+    public function handleToolFailedForTracing(ToolFailed $event): void
+    {
+        $invocation = $this->toolInvocations->pull($event->toolInvocationId);
+        if ($invocation === null) {
+            return;
+        }
+
+        $invocation['span']->setStatus(SpanStatus::internalError());
+        $invocation['span']->finish();
+
+        if ($invocation['parentSpan'] !== null) {
+            SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
+        }
+    }
+
     public function handleGeneratingEmbeddingsForTracing(GeneratingEmbeddings $event): void
     {
         if (!$this->isTracingFeatureEnabled(self::FEATURE_KEY_EMBEDDINGS)) {
@@ -441,6 +518,21 @@ class AiIntegration extends Feature
         $span->setData($data->toArray());
         $span->setStatus(SpanStatus::ok());
         $span->finish();
+
+        if ($invocation['parentSpan'] !== null) {
+            SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
+        }
+    }
+
+    public function handleEmbeddingsFailedForTracing(EmbeddingsFailed $event): void
+    {
+        $invocation = $this->embeddingsInvocations->pull($event->invocationId);
+        if ($invocation === null) {
+            return;
+        }
+
+        $invocation['span']->setStatus(SpanStatus::internalError());
+        $invocation['span']->finish();
 
         if ($invocation['parentSpan'] !== null) {
             SentrySdk::getCurrentHub()->setSpan($invocation['parentSpan']);
@@ -702,17 +794,18 @@ class AiIntegration extends Feature
     }
 
     /**
-     * Build output messages from a TextResponse or Step.
+     * Build output messages from a response or step.
      *
-     * @param TextResponse|Step $source
+     * @param TextResponse|Step|StepResponse|AssistantMessage $source
      * @return AiMessage[]
      */
     private function buildOutputMessages($source): array
     {
         $messages = [];
         $parts = [];
-        if ($source->text !== '') {
-            $parts[] = (new AiMessagePart('text'))->setContent($source->text);
+        $text = $source instanceof AssistantMessage ? ($source->content ?? '') : $source->text;
+        if ($text !== '') {
+            $parts[] = (new AiMessagePart('text'))->setContent($text);
         }
         
         foreach ($source->toolCalls as $toolCall) {
@@ -728,7 +821,17 @@ class AiIntegration extends Feature
             $messages[] = new AiMessage('assistant', $parts);
         }
         
-        foreach ($source->toolResults as $toolResult) {
+        return array_merge($messages, $this->buildToolResultMessages($source->toolResults ?? []));
+    }
+
+    /**
+     * @param iterable<ToolResult> $toolResults
+     * @return AiMessage[]
+     */
+    private function buildToolResultMessages(iterable $toolResults): array
+    {
+        $messages = [];
+        foreach ($toolResults as $toolResult) {
             if (!is_a($toolResult, ToolResult::class)) {
                 continue;
             }

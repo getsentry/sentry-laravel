@@ -129,6 +129,10 @@ COMMAND;
     {
         $envFileContents = $envFileContents ?? file_get_contents(app()->environmentFilePath());
 
+        if ($envFileContents === false) {
+            return false;
+        }
+
         return (bool)preg_match($this->getEnvKeyPattern($envKey), $envFileContents);
     }
 
