@@ -576,6 +576,144 @@ class CacheIntegrationTest extends TestCase
         $this->assertSame(['[Filtered]', '[Filtered]'], $authSpan->getData()['db.redis.parameters']);
     }
 
+    public function testRedisHashFieldAndMultiSetPositionalValuesAreFiltered(): void
+    {
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+        ]);
+
+        $hsetSpan = $this->executeRedisCommandAndReturnSpan('hset', [
+            'customer:1',
+            'password',
+            'hunter2',
+        ]);
+
+        $this->assertSame(
+            ['customer:1', 'password', '[Filtered]'],
+            $hsetSpan->getData()['db.redis.parameters']
+        );
+
+        $multiHsetSpan = $this->executeRedisCommandAndReturnSpan('hset', [
+            'customer:1',
+            'name',
+            'Alice',
+            'password',
+            'hunter2',
+        ]);
+
+        $this->assertSame(
+            ['customer:1', 'name', 'Alice', 'password', '[Filtered]'],
+            $multiHsetSpan->getData()['db.redis.parameters']
+        );
+
+        $hsetnxSpan = $this->executeRedisCommandAndReturnSpan('hsetnx', [
+            'customer:1',
+            'api_token',
+            'tok-123',
+        ]);
+
+        $this->assertSame(
+            ['customer:1', 'api_token', '[Filtered]'],
+            $hsetnxSpan->getData()['db.redis.parameters']
+        );
+
+        $positionalHmsetSpan = $this->executeRedisCommandAndReturnSpan('hmset', [
+            'customer:1',
+            'name',
+            'Alice',
+            'password',
+            'hunter2',
+        ]);
+
+        $this->assertSame(
+            ['customer:1', 'name', 'Alice', 'password', '[Filtered]'],
+            $positionalHmsetSpan->getData()['db.redis.parameters']
+        );
+
+        $msetSpan = $this->executeRedisCommandAndReturnSpan('mset', [
+            'name:1',
+            'Alice',
+            'password:1',
+            'hunter2',
+        ]);
+
+        $this->assertSame(
+            ['name:1', 'Alice', 'password:1', '[Filtered]'],
+            $msetSpan->getData()['db.redis.parameters']
+        );
+
+        $msetnxSpan = $this->executeRedisCommandAndReturnSpan('msetnx', [
+            'password:1',
+            'hunter2',
+            'name:1',
+            'Alice',
+        ]);
+
+        $this->assertSame(
+            ['password:1', '[Filtered]', 'name:1', 'Alice'],
+            $msetnxSpan->getData()['db.redis.parameters']
+        );
+    }
+
+    public function testRedisEvalArgumentsAreFilteredAgainstSensitiveKeys(): void
+    {
+        $this->resetApplicationWithConfig([
+            'sentry.tracing.redis_commands' => true,
+        ]);
+
+        $script = "return redis.call('set', KEYS[1], ARGV[1], 'EX', 120)";
+
+        // phpredis EVAL format: [$script, [...keys, ...args], $numKeys]
+        $phpredisEvalSpan = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            ['auskunft:password-reset:1', 'synthetic-reset-secret', 120],
+            1,
+        ]);
+
+        $this->assertSame(
+            [$script, ['auskunft:password-reset:1', '[Filtered]', 120], 1],
+            $phpredisEvalSpan->getData()['db.redis.parameters']
+        );
+
+        // phpredis EVALSHA format with multiple keys where one is sensitive
+        $phpredisEvalshaSpan = $this->executeRedisCommandAndReturnSpan('evalsha', [
+            'sha1-digest',
+            ['counter:1', 'api-token:1', 'tok-secret'],
+            2,
+        ]);
+
+        $this->assertSame(
+            ['sha1-digest', ['counter:1', 'api-token:1', '[Filtered]'], 2],
+            $phpredisEvalshaSpan->getData()['db.redis.parameters']
+        );
+
+        // Predis EVAL format: [$script, $numKeys, ...keys, ...args]
+        $predisEvalSpan = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            1,
+            'password-reset:1',
+            'synthetic-reset-secret',
+            120,
+        ]);
+
+        $this->assertSame(
+            [$script, 1, 'password-reset:1', '[Filtered]', 120],
+            $predisEvalSpan->getData()['db.redis.parameters']
+        );
+
+        // Non-sensitive EVAL keys keep their arguments intact
+        $nonSensitiveEvalSpan = $this->executeRedisCommandAndReturnSpan('eval', [
+            $script,
+            ['rate-limit:1', 'hit', 60],
+            1,
+        ]);
+
+        $this->assertSame(
+            [$script, ['rate-limit:1', 'hit', 60], 1],
+            $nonSensitiveEvalSpan->getData()['db.redis.parameters']
+        );
+    }
+
     public function testRedisActiveSessionKeyAndValueAreFiltered(): void
     {
         $this->resetApplicationWithConfig([

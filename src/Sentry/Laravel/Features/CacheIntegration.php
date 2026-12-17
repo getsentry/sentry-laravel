@@ -282,8 +282,20 @@ class CacheIntegration extends Feature
         // Apply Laravel-specific string sanitization (session IDs and Redis-backed queue payloads)
         $sanitized = $this->sanitizeRedisStrings($sanitized, $options, $this->getSessionKey());
 
-        // For commands targeting a Redis key (not Lua scripts), filter non-numeric argument values against that key
-        if ($command !== 'EVAL' && $command !== 'EVALSHA' && isset($sanitized[0]) && is_string($sanitized[0])) {
+        if (in_array($command, ['EVAL', 'EVALSHA', 'EVAL_RO', 'EVALSHA_RO'], true)) {
+            return $this->filterEvalArguments($sanitized, $filter);
+        }
+
+        if ($command === 'MSET' || $command === 'MSETNX') {
+            return $this->filterPositionalKeyValuePairs($sanitized, 0, $filter);
+        }
+
+        if (in_array($command, ['HSET', 'HSETNX', 'HMSET'], true)) {
+            $sanitized = $this->filterPositionalKeyValuePairs($sanitized, 1, $filter);
+        }
+
+        // For commands targeting a Redis key, filter non-numeric argument values against that key
+        if (isset($sanitized[0]) && is_string($sanitized[0])) {
             $sanitized = $this->filterValuesForRedisKey($sanitized, $sanitized[0], $filter);
         }
 
@@ -291,36 +303,82 @@ class CacheIntegration extends Feature
     }
 
     /**
+     * Filter positional (key/field, value) pairs starting at $offset, e.g. HSET key field value or MSET k1 v1 k2 v2.
+     *
      * @param array<int|string, mixed> $parameters
      *
      * @return array<int|string, mixed>
      */
-    private function filterValuesForRedisKey(array $parameters, string $redisKey, KeyValueDataFilter $filter): array
+    private function filterPositionalKeyValuePairs(array $parameters, int $offset, KeyValueDataFilter $filter): array
     {
-        $pairs = [];
-        $indexes = [];
-
-        foreach ($parameters as $index => $value) {
-            if ($index === 0 || is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))) {
+        for ($i = $offset; array_key_exists($i, $parameters) && array_key_exists($i + 1, $parameters); $i += 2) {
+            if (!is_string($parameters[$i])) {
                 continue;
             }
 
-            $indexes[] = $index;
-            $pairs[] = [$redisKey, $value];
+            $filtered = $filter->filterKeyValueData([$parameters[$i] => $parameters[$i + 1]]);
+
+            if ($filtered !== null) {
+                $parameters[$i + 1] = $filtered[$parameters[$i]];
+            }
         }
 
-        if ($pairs === []) {
+        return $parameters;
+    }
+
+    /**
+     * Filter non-numeric ARGV values of EVAL/EVALSHA commands against their KEYS.
+     * Supports both phpredis (`[$script, [...keys, ...args], $numKeys]`) and Predis (`[$script, $numKeys, ...keys, ...args]`).
+     *
+     * @param array<int|string, mixed> $parameters
+     *
+     * @return array<int|string, mixed>
+     */
+    private function filterEvalArguments(array $parameters, KeyValueDataFilter $filter): array
+    {
+        // phpredis format: [$script, [...keys, ...args], $numKeys]
+        if (isset($parameters[1], $parameters[2]) && is_array($parameters[1]) && is_numeric($parameters[2])) {
+            $numKeys = (int) $parameters[2];
+
+            if ($numKeys > 0) {
+                $redisKeys = implode(' ', array_filter(array_slice($parameters[1], 0, $numKeys), 'is_string'));
+                $parameters[1] = $this->filterValuesForRedisKey($parameters[1], $redisKeys, $filter, $numKeys);
+            }
+
             return $parameters;
         }
 
-        $filteredPairs = $filter->filterPairs($pairs);
+        // Predis format: [$script, $numKeys, ...keys, ...args]
+        if (isset($parameters[1]) && is_numeric($parameters[1])) {
+            $numKeys = (int) $parameters[1];
 
-        if ($filteredPairs === null) {
-            return $parameters;
+            if ($numKeys > 0) {
+                $redisKeys = implode(' ', array_filter(array_slice($parameters, 2, $numKeys), 'is_string'));
+
+                return $this->filterValuesForRedisKey($parameters, $redisKeys, $filter, 2 + $numKeys);
+            }
         }
 
-        foreach ($filteredPairs as $pairIndex => [, $filteredValue]) {
-            $parameters[$indexes[$pairIndex]] = $filteredValue;
+        return $parameters;
+    }
+
+    /**
+     * @param array<int|string, mixed> $parameters
+     *
+     * @return array<int|string, mixed>
+     */
+    private function filterValuesForRedisKey(array $parameters, string $redisKey, KeyValueDataFilter $filter, int $startIndex = 1): array
+    {
+        foreach ($parameters as $index => $value) {
+            if (!is_int($index) || $index < $startIndex || is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))) {
+                continue;
+            }
+
+            $filtered = $filter->filterKeyValueData([$redisKey => $value]);
+
+            if ($filtered !== null) {
+                $parameters[$index] = $filtered[$redisKey];
+            }
         }
 
         return $parameters;
