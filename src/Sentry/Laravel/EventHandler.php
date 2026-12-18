@@ -39,7 +39,7 @@ class EventHandler
     /**
      * Map authentication event handlers to events.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected static $authEventHandlerMap = [
         AuthEvents\Authenticated::class => 'authenticated',
