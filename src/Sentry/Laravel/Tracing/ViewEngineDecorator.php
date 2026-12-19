@@ -65,7 +65,8 @@ final class ViewEngineDecorator implements Engine
     }
 
     /**
-     * @param string $name
+     * @param string       $name
+     * @param array<mixed> $arguments
      *
      * @return mixed
      */
