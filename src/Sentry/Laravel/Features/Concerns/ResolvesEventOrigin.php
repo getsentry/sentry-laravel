@@ -12,6 +12,9 @@ trait ResolvesEventOrigin
         return app();
     }
 
+    /**
+     * @return array{'code.filepath': string, 'code.function': string|null, 'code.lineno': int}|null
+     */
     protected function resolveEventOrigin(): ?array
     {
         $backtraceHelper = $this->makeBacktraceHelper();
