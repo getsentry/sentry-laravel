@@ -151,12 +151,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
 
 		-
-			message: '#^Property Sentry\\Laravel\\Features\\Ai\\AiSpanDataBag\:\:\$data type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
-
-		-
 			message: '#^Binary operation "\." between ''execute_tool '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
