@@ -65,13 +65,6 @@ class EventHandler
     private $traceSqlQueryOriginTreshHoldMs;
 
     /**
-     * Indicates if we should trace queue jobs as separate transactions.
-     *
-     * @var bool
-     */
-    private $traceQueueJobsAsTransactions;
-
-    /**
      * Hold the stack of parent spans that need to be put back on the scope.
      *
      * @var array<int, Span|null>
@@ -94,8 +87,6 @@ class EventHandler
         $this->traceSqlBindings = ($config['sql_bindings'] ?? false) === true;
         $this->traceSqlQueryOrigin = ($config['sql_origin'] ?? true) === true;
         $this->traceSqlQueryOriginTreshHoldMs = $config['sql_origin_threshold_ms'] ?? 100;
-
-        $this->traceQueueJobsAsTransactions = ($config['queue_job_transactions'] ?? false) === true;
     }
 
     /**
