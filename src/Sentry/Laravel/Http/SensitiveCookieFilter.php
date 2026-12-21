@@ -23,7 +23,9 @@ final class SensitiveCookieFilter
      */
     public static function filterValue(string $name, $value)
     {
-        if (Str::is([config('session.cookie'), 'remember_*', 'XSRF-TOKEN'], $name)) {
+        $sessionCookie = config('session.cookie');
+
+        if (Str::is([is_string($sessionCookie) ? $sessionCookie : '', 'remember_*', 'XSRF-TOKEN'], $name)) {
             return KeyValueDataFilter::FILTERED_VALUE;
         }
 
