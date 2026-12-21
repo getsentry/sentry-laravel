@@ -1573,12 +1573,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/EventHandler.php
 
 		-
-			message: '#^Property Sentry\\Laravel\\Tracing\\EventHandler\:\:\$traceQueueJobsAsTransactions is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Sentry/Laravel/Tracing/EventHandler.php
-
-		-
 			message: '#^Access to property \$definitions on an unknown class GraphQL\\Language\\AST\\DocumentNode\.$#'
 			identifier: class.notFound
 			count: 1
