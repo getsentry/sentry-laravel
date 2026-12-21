@@ -2,6 +2,7 @@
 
 namespace Sentry\Laravel\Tests\Features;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Sentry\Laravel\Features\Storage\Integration;
 use Sentry\Laravel\Tests\TestCase;
@@ -157,6 +158,29 @@ class StorageIntegrationTest extends TestCase
         Storage::exists('foo');
 
         $this->expectNotToPerformAssertions();
+    }
+
+    public function testTemporaryUrlCallbacksRegisteredOnDiskAreUsed(): void
+    {
+        if (!method_exists(FilesystemAdapter::class, 'buildTemporaryUploadUrlsUsing')) {
+            $this->markTestSkipped('Laravel version does not support temporary upload URL callbacks.');
+        }
+
+        $this->resetApplicationWithConfig([
+            'filesystems.disks' => Integration::configureDisks(config('filesystems.disks')),
+        ]);
+
+        Storage::disk()->buildTemporaryUrlsUsing(function ($path) {
+            return "https://example.com/download/{$path}";
+        });
+        Storage::disk()->buildTemporaryUploadUrlsUsing(function ($path) {
+            return "https://example.com/upload/{$path}";
+        });
+
+        $this->assertTrue(Storage::disk()->providesTemporaryUrls());
+        $this->assertTrue(Storage::disk()->providesTemporaryUploadUrls());
+        $this->assertSame('https://example.com/download/foo', Storage::disk()->temporaryUrl('foo', now()->addMinute()));
+        $this->assertSame('https://example.com/upload/foo', Storage::disk()->temporaryUploadUrl('foo', now()->addMinute()));
     }
 
     public function testResolvingDiskDoesNotModifyConfig(): void
