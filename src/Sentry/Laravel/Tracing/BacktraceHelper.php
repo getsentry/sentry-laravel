@@ -78,12 +78,14 @@ class BacktraceHelper
             return null;
         }
 
+        $absoluteFilePath = $frame->getAbsoluteFilePath();
+
         // If for some reason the file does not exists, skip resolving
-        if (!file_exists($frame->getAbsoluteFilePath())) {
+        if ($absoluteFilePath === null || !file_exists($absoluteFilePath)) {
             return null;
         }
 
-        $viewFileContents = file_get_contents($frame->getAbsoluteFilePath());
+        $viewFileContents = file_get_contents($absoluteFilePath);
 
         if ($viewFileContents === false) {
             return null;

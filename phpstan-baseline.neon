@@ -1543,18 +1543,6 @@ parameters:
 			path: src/Sentry/Laravel/ServiceProvider.php
 
 		-
-			message: '#^Parameter \#1 \$filename of function file_exists expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/BacktraceHelper.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Tracing\\EventHandler\:\:__construct\(\) has parameter \$config with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
