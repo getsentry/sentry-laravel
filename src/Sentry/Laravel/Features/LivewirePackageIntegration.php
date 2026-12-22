@@ -129,6 +129,9 @@ class LivewirePackageIntegration extends Feature
         );
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function handleComponentMount(Component $component, array $data): void
     {
         Integration::addBreadcrumb(new Breadcrumb(
