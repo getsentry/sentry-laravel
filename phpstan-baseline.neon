@@ -307,12 +307,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\LivewirePackageIntegration\:\:handleComponentMount\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\LivewirePackageIntegration\:\:mapCallArgumentsToMethodParameters\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
