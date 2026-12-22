@@ -164,7 +164,7 @@ return [
         // Capture AI embeddings spans
         'gen_ai_embeddings' => env('SENTRY_TRACE_GEN_AI_EMBEDDINGS_ENABLED', true),
 
-        // Capture AI evaluate spans for classifications (requires laravel/ai 1.0+)
+        // Capture AI decide spans for classifications (requires laravel/ai 1.0+)
         'gen_ai_evaluate' => env('SENTRY_TRACE_GEN_AI_EVALUATE_ENABLED', true),
 
         // Enable the tracing integrations supplied by Sentry (recommended)

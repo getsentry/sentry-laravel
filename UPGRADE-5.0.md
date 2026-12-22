@@ -77,6 +77,8 @@ Some changes do not cause an error, so nothing will point you to them. Check eac
   use `auto.function.laravel.exception_handler`, `auto.log.laravel`, or
   `auto.db.laravel.model_violation`) and before_send_log callbacks that read the
   `sentry.trace.parent_span_id` attribute (use `Log::getSpanId()` instead).
+- Check before_send_transaction callbacks that look for Laravel AI classification spans by the op
+  `gen_ai.evaluate` or the operation name `evaluate` (now `gen_ai.decide` and `decide`).
 - Jobs that run synchronously no longer get a scope of their own. Tell me where a job sets tags, the
   user or other scope data and can run with the sync driver or dispatchSync().
 - The enable_logs and enable_metrics options are gone, so logs and metrics are sent whenever their
@@ -88,10 +90,11 @@ decide or check myself. Include the changes that affect what shows up in Sentry:
 HTTP status codes 301, 305-399, or 401-404 are no longer sent by default, HTTP transactions and
 route-named errors are prefixed with the HTTP method, HTTP server transactions use `url.path` and
 other convention-compliant URL attributes instead of `url`, SDK-captured exceptions use specific
-mechanism types instead of `generic`, error events can get a different transaction name, logs carry
-a `span_id` instead of `sentry.trace.parent_span_id` and `sentry_logs` interpolates PSR-3
-placeholders, duplicate captures of the same Throwable within a runtime context are discarded by
-DedupeIntegration, and the events of failed queue jobs and of sync jobs carry different scope data.
+mechanism types instead of `generic`, Laravel AI classification spans use `gen_ai.decide` instead of
+`gen_ai.evaluate`, error events can get a different transaction name, logs carry a `span_id` instead
+of `sentry.trace.parent_span_id` and `sentry_logs` interpolates PSR-3 placeholders, duplicate
+captures of the same Throwable within a runtime context are discarded by DedupeIntegration, and the
+events of failed queue jobs and of sync jobs carry different scope data.
 ```
 
 </details>
@@ -357,6 +360,11 @@ longer exist are ignored, a published config file that still contains them keeps
 - `Sentry\Integration\DedupeIntegration` is now enabled by default in the PHP SDK. Capturing the same `\Throwable`
   instance more than once within the same runtime context discards subsequent captures instead of sending duplicate
   error events.
+- Laravel AI classification spans now use the op `gen_ai.decide` instead of `gen_ai.evaluate`. Their
+  `gen_ai.operation.name` is `decide`, and their description starts with `decide`. `before_send_transaction` callbacks,
+  searches, alerts and dashboards that filter on the old values have to be changed. Include both values in Sentry while
+  you still have data from 4.x. The `tracing.gen_ai_evaluate` option and `SENTRY_TRACE_GEN_AI_EVALUATE_ENABLED` keep
+  their names.
 - Exceptions captured by the SDK no longer use the `generic` exception mechanism type. They follow the
   [Trace Origin](https://develop.sentry.dev/sdk/telemetry/traces/trace-origin/) naming scheme instead:
   - `auto.function.laravel.exception_handler` for exceptions reported through `Integration::handles()` or
