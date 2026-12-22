@@ -459,7 +459,7 @@ class ConsoleSchedulingIntegration extends Feature
                     implode('_', array_reverse(explode('\\', $scheduled->description)))
                 );
             } else {
-                $generatedSlug = Str::slug($scheduled->description);
+                $generatedSlug = Str::slug($scheduled->description ?? '');
             }
         } else {
             $generatedSlug = Str::slug(

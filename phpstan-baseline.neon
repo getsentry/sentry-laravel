@@ -271,12 +271,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
 
 		-
-			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Features/ConsoleSchedulingIntegration.php
-
-		-
 			message: '#^Cannot access offset ''config'' on Illuminate\\Contracts\\Container\\Container\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
