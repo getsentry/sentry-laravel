@@ -72,6 +72,9 @@ class AiSpanDataBag
         return $this->data[$key] ?? null;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return $this->data;
