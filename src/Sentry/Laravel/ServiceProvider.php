@@ -476,6 +476,8 @@ class ServiceProvider extends BaseServiceProvider
 
     /**
      * Resolve the integrations from the user configuration with the container.
+     *
+     * @return array<int, SdkIntegration\IntegrationInterface>
      */
     private function resolveIntegrationsFromUserConfig(array $userIntegrations, bool $enableDefaultTracingIntegrations): array
     {
