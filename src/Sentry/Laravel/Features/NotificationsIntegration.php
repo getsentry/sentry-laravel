@@ -116,7 +116,10 @@ class NotificationsIntegration extends Feature
             $result = get_class($notifiable);
 
             if ($notifiable instanceof Model) {
-                $result .= "({$notifiable->getKey()})";
+                /** @var int|string|null $key */
+                $key = $notifiable->getKey();
+
+                $result .= "({$key})";
             }
 
             return $result;

@@ -337,12 +337,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
 
 		-
-			message: '#^Part \$notifiable\-\>getKey\(\) \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: src/Sentry/Laravel/Features/NotificationsIntegration.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Queue\\Job and ''resolveName'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
