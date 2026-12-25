@@ -26,6 +26,7 @@ COMMAND;
         $arg = [];
         $env = [];
 
+        /** @var string|null $dsn */
         $dsn = $this->option('dsn');
 
         if (!empty($dsn) || !$this->isEnvKeySet('SENTRY_LARAVEL_DSN')) {
@@ -86,6 +87,9 @@ COMMAND;
         return 0;
     }
 
+    /**
+     * @param array<string, string> $values
+     */
     private function setEnvValues(array $values): bool
     {
         $envFilePath = app()->environmentFilePath();
