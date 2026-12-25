@@ -39,11 +39,14 @@ final class ViewEngineDecorator implements Engine
             return $this->engine->get($path, $data);
         }
 
+        /** @var string $viewName */
+        $viewName = $this->viewFactory->shared(self::SHARED_KEY, basename($path));
+
         $span = $parentSpan->startChild(
             SpanContext::make()
                 ->setOp('view.render')
                 ->setOrigin('auto.view')
-                ->setDescription($this->viewFactory->shared(self::SHARED_KEY, basename($path)))
+                ->setDescription($viewName)
         );
 
         SentrySdk::getCurrentHub()->setSpan($span);

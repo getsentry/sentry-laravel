@@ -1763,9 +1763,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Sentry/Laravel/Tracing/ServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$description of method Sentry\\Tracing\\SpanContext\:\:setDescription\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/ViewEngineDecorator.php
