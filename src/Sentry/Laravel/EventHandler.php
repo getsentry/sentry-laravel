@@ -118,7 +118,7 @@ class EventHandler
      * EventHandler constructor.
      *
      * @param \Illuminate\Contracts\Container\Container $container
-     * @param array                                     $config
+     * @param array{breadcrumbs?: array<string, mixed>, ...} $config
      */
     public function __construct(Container $container, array $config)
     {
