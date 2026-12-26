@@ -16,7 +16,7 @@ class LogLogsIntegrationTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        tap($app['config'], static function (Repository $config) {
+        tap($app['config'], static function (Repository $config): void {
             $config->set('sentry.enable_logs', true);
 
             $config->set('logging.channels.sentry_logs', [

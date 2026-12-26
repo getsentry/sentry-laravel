@@ -21,7 +21,7 @@ class TransactionFinisher
         // It should be resolved from the container before the terminating callbacks are called.
         // Good place is in the `terminate` callback of a middleware for example.
         // This way we can be 99.9% sure to be the last ones to run.
-        app()->terminating(function () {
+        app()->terminating(function (): void {
             app(Middleware::class)->finishTransaction();
         });
     }

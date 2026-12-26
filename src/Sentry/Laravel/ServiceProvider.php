@@ -179,7 +179,7 @@ class ServiceProvider extends BaseServiceProvider
                 // Listen to the terminating event to flush the logs before the application ends
                 // This ensures that all logs are sent to Sentry even if the application ends unexpectedly
                 // We need to check for method existence here for Lumen since this method was only introduced in Lumen 9.1.4
-                $this->app->terminating(static function () {
+                $this->app->terminating(static function (): void {
                     Logs::getInstance()->flush();
                 });
             }

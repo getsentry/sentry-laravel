@@ -63,7 +63,7 @@ class LogChannelTest extends TestCase
 
         yield [
             $context,
-            function (Event $event) use ($context) {
+            function (Event $event) use ($context): void {
                 self::assertEquals($context, $event->getExtra()['log_context']);
             },
         ];
@@ -72,7 +72,7 @@ class LogChannelTest extends TestCase
 
         yield [
             $context,
-            function (Event $event) use ($context) {
+            function (Event $event) use ($context): void {
                 self::assertEquals($context['fingerprint'], $event->getFingerprint());
                 self::assertEmpty($event->getExtra());
             },
@@ -82,7 +82,7 @@ class LogChannelTest extends TestCase
 
         yield [
             $context,
-            function (Event $event) use ($context) {
+            function (Event $event) use ($context): void {
                 self::assertNull($event->getUser());
                 self::assertEquals($context, $event->getExtra()['log_context']);
             },
@@ -92,7 +92,7 @@ class LogChannelTest extends TestCase
 
         yield [
             $context,
-            function (Event $event) {
+            function (Event $event): void {
                 self::assertNotNull($event->getUser());
                 self::assertEquals(123, $event->getUser()->getId());
                 self::assertEmpty($event->getExtra());
@@ -106,7 +106,7 @@ class LogChannelTest extends TestCase
 
         yield [
             $context,
-            function (Event $event) {
+            function (Event $event): void {
                 self::assertSame([
                     'foo' => 'bar',
                     'bar' => '123',

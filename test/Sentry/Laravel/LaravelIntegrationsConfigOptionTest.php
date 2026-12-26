@@ -83,7 +83,7 @@ class LaravelIntegrationsConfigOptionTest extends TestCase
 
         $this->resetApplicationWithConfig([
             'sentry.integrations' => [
-                static function () {
+                static function (): void {
                 },
             ],
         ]);

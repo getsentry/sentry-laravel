@@ -101,7 +101,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::get('foo');
         });
 
@@ -115,7 +115,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::get(['foo', 'bar']);
         });
 
@@ -128,7 +128,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::getMultiple(['foo', 'bar']);
         });
 
@@ -141,7 +141,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::put('foo', 'bar');
             Cache::get('foo');
         });
@@ -156,7 +156,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::put('foo', 'bar', 99);
         });
 
@@ -170,7 +170,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::putMany(['foo' => 'bar', 'baz' => 'qux'], 99);
         });
 
@@ -184,7 +184,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::forever('foo', 'bar');
         });
 
@@ -197,7 +197,7 @@ class CacheIntegrationTest extends TestCase
     {
         $this->markSkippedIfTracingEventsNotAvailable();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::forget('foo');
         });
 
@@ -213,7 +213,7 @@ class CacheIntegrationTest extends TestCase
         $this->startSession();
         $sessionId = $this->app['session']->getId();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () use ($sessionId) {
+        $span = $this->executeAndReturnMostRecentSpan(function () use ($sessionId): void {
             Cache::get($sessionId);
         });
 
@@ -230,7 +230,7 @@ class CacheIntegrationTest extends TestCase
         $this->startSession();
         $sessionId = $this->app['session']->getId();
 
-        $span = $this->executeAndReturnMostRecentSpan(function () use ($sessionId) {
+        $span = $this->executeAndReturnMostRecentSpan(function () use ($sessionId): void {
             Cache::get([$sessionId, 'regular-key', $sessionId . '_another']);
         });
 
@@ -246,7 +246,7 @@ class CacheIntegrationTest extends TestCase
         $sessionId = str_repeat('a', 40);
         $session = $this->createCacheBackedSession($sessionId);
 
-        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session) {
+        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session): void {
             $session->start();
         });
 
@@ -266,7 +266,7 @@ class CacheIntegrationTest extends TestCase
 
         Cache::put($sessionId, serialize(['foo' => 'bar']));
 
-        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session) {
+        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session): void {
             $session->start();
         });
 
@@ -287,7 +287,7 @@ class CacheIntegrationTest extends TestCase
         $sessionId = str_repeat('a', 40);
         $session = $this->createCacheBackedSession($sessionId);
 
-        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session) {
+        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session): void {
             $session->put('foo', 'bar');
             $session->save();
         });
@@ -307,7 +307,7 @@ class CacheIntegrationTest extends TestCase
         $sessionId = str_repeat('a', 40);
         $session = $this->createCacheBackedSession($sessionId);
 
-        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session) {
+        $span = $this->executeAndReturnMostRecentSpan(static function () use ($session): void {
             $session->migrate(true);
         });
 
@@ -323,7 +323,7 @@ class CacheIntegrationTest extends TestCase
         $sessionId = str_repeat('a', 40);
         $this->createCacheBackedSession($sessionId);
 
-        $span = $this->executeAndReturnMostRecentSpan(static function () use ($sessionId) {
+        $span = $this->executeAndReturnMostRecentSpan(static function () use ($sessionId): void {
             Cache::get([$sessionId, 'regular-key']);
         });
 
@@ -391,7 +391,7 @@ class CacheIntegrationTest extends TestCase
 
         // Don't start a session to ensure it's not started
 
-        $span = $this->executeAndReturnMostRecentSpan(function () {
+        $span = $this->executeAndReturnMostRecentSpan(function (): void {
             Cache::get('some-key');
         });
 
@@ -457,7 +457,7 @@ class CacheIntegrationTest extends TestCase
 
     private function executeRedisCommandAndReturnSpan(): Span
     {
-        return $this->executeAndReturnMostRecentSpan(function () {
+        return $this->executeAndReturnMostRecentSpan(function (): void {
             $this->dispatchLaravelEvent(new CommandExecuted('set', ['foo', 'bar'], 1.0, Mockery::mock(Connection::class, [
                 'getName' => 'default',
             ])));

@@ -170,7 +170,7 @@ class SentryHandler extends AbstractProcessingHandler
         }
 
         $this->hub->withScope(
-            function (Scope $scope) use ($record, $isException, $exception) {
+            function (Scope $scope) use ($record, $isException, $exception): void {
                 $context = !empty($record['context']) && is_array($record['context'])
                     ? $record['context']
                     : [];

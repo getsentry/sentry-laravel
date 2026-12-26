@@ -26,7 +26,7 @@ class PennantPackageIntegrationTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        tap($app['config'], static function (Repository $config) {
+        tap($app['config'], static function (Repository $config): void {
             // Force Pennant to use the array driver instead of the database which is the default
             $config->set('pennant.default', 'array');
             $config->set('pennant.stores.array', ['driver' => 'array']);

@@ -68,7 +68,7 @@ class ConsoleSchedulingIntegration extends Feature
             ?int $failureIssueThreshold,
             ?int $recoveryThreshold,
             ?string $schedule
-        ) {
+        ): void {
             $this->startCheckIn(
                 $slug,
                 $scheduled,
@@ -80,7 +80,7 @@ class ConsoleSchedulingIntegration extends Feature
                 $schedule
             );
         };
-        $finishCheckIn = function (?string $slug, SchedulingEvent $scheduled, CheckInStatus $status) {
+        $finishCheckIn = function (?string $slug, SchedulingEvent $scheduled, CheckInStatus $status): void {
             $this->finishCheckIn($slug, $scheduled, $status);
         };
 
@@ -110,7 +110,7 @@ class ConsoleSchedulingIntegration extends Feature
                     $failureIssueThreshold,
                     $recoveryThreshold,
                     $schedule
-                ) {
+                ): void {
                     /** @var SchedulingEvent $this */
                     $startCheckIn(
                         $monitorSlug,
@@ -123,11 +123,11 @@ class ConsoleSchedulingIntegration extends Feature
                         $schedule
                     );
                 })
-                ->onSuccess(function () use ($finishCheckIn, $monitorSlug) {
+                ->onSuccess(function () use ($finishCheckIn, $monitorSlug): void {
                     /** @var SchedulingEvent $this */
                     $finishCheckIn($monitorSlug, $this, CheckInStatus::ok());
                 })
-                ->onFailure(function () use ($finishCheckIn, $monitorSlug) {
+                ->onFailure(function () use ($finishCheckIn, $monitorSlug): void {
                     /** @var SchedulingEvent $this */
                     $finishCheckIn($monitorSlug, $this, CheckInStatus::error());
                 });

@@ -202,7 +202,7 @@ class LighthouseIntegration implements IntegrationInterface
             return;
         }
 
-        array_walk($groupedOperations, static function (&$operations, string $operationType) {
+        array_walk($groupedOperations, static function (&$operations, string $operationType): void {
             sort($operations, SORT_STRING);
 
             $operations = "{$operationType}{" . implode(',', $operations) . '}';

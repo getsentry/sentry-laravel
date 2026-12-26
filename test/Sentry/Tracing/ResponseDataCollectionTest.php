@@ -66,7 +66,7 @@ class ResponseDataCollectionTest extends TestCase
         ]);
 
         $data = $this->getTransactionDataForResponse(static function () {
-            return new StreamedResponse(static function () {
+            return new StreamedResponse(static function (): void {
             });
         });
 

@@ -116,7 +116,7 @@ class HttpClientDataCollectionTest extends TestCase
             'sentry.data_collection' => [],
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake([
                 'example.com/*' => Http::response(['token' => 'secret', 'id' => 1]),
             ])->post('https://example.com/login', ['username' => 'jane', 'password' => 'secret']);
@@ -132,7 +132,7 @@ class HttpClientDataCollectionTest extends TestCase
             'sentry.data_collection' => [],
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake()->asForm()->post('https://example.com/login', ['username' => 'jane', 'password' => 'secret']);
         })->getData();
 
@@ -145,7 +145,7 @@ class HttpClientDataCollectionTest extends TestCase
             'sentry.data_collection' => [],
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake([
                 'example.com/*' => Http::response('Hello World', 200, ['Content-Type' => 'text/plain']),
             ])->withBody('Hello World', 'text/plain')->post('https://example.com/');
@@ -164,7 +164,7 @@ class HttpClientDataCollectionTest extends TestCase
         $request = new PsrRequest('POST', 'https://example.com/', ['Content-Type' => 'application/json'], '{"username":"jane"}');
         $response = new PsrResponse(200, ['Content-Type' => 'application/json'], '{"id":1}');
 
-        $data = $this->executeCallbackAndReturnSpan(function () use ($request, $response) {
+        $data = $this->executeCallbackAndReturnSpan(function () use ($request, $response): void {
             $this->dispatchLaravelEvent(new RequestSending(new Request($request)));
             $this->dispatchLaravelEvent(new ResponseReceived(new Request($request), new Response($response)));
         })->getData();
@@ -182,7 +182,7 @@ class HttpClientDataCollectionTest extends TestCase
             'sentry.data_collection' => [],
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake([
                 'example.com/*' => Http::response(['id' => 1]),
             ])->post('https://example.com/', ['username' => 'jane']);
@@ -200,7 +200,7 @@ class HttpClientDataCollectionTest extends TestCase
             ],
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake([
                 'example.com/*' => Http::response(['id' => 1]),
             ])->post('https://example.com/', ['username' => 'jane']);
@@ -216,7 +216,7 @@ class HttpClientDataCollectionTest extends TestCase
             'sentry.send_default_pii' => true,
         ]);
 
-        $data = $this->executeCallbackAndReturnSpan(static function () {
+        $data = $this->executeCallbackAndReturnSpan(static function (): void {
             Http::fake([
                 'example.com/*' => Http::response(['id' => 1]),
             ])->post('https://example.com/', ['username' => 'jane']);
@@ -242,7 +242,7 @@ class HttpClientDataCollectionTest extends TestCase
 
     private function executeRequestAndReturnSpan(): Span
     {
-        return $this->executeCallbackAndReturnSpan(function () {
+        return $this->executeCallbackAndReturnSpan(function (): void {
             $this->executeRequest();
         });
     }

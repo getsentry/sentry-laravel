@@ -60,7 +60,7 @@ class SetRequestIpMiddlewareTest extends TestCase
     {
         $request = Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => '1.2.3.4']);
 
-        (new SetRequestIpMiddleware)->handle($request, static function () {
+        (new SetRequestIpMiddleware)->handle($request, static function (): void {
         });
     }
 }

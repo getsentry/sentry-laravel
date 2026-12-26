@@ -26,7 +26,7 @@ class PennantPackageIntegration extends Feature
      */
     public function handleFeatureRetrieved($feature): void
     {
-        SentrySdk::getCurrentHub()->configureScope(function (Scope $scope) use ($feature) {
+        SentrySdk::getCurrentHub()->configureScope(function (Scope $scope) use ($feature): void {
             // backslashes are not allowed as feature flag names so we replace it with dots to allow class
             // based feature flags
             $featureName = str_replace('\\', '.', ltrim($feature->feature, '\\'));

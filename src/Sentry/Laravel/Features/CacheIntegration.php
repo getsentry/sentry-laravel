@@ -124,7 +124,7 @@ class CacheIntegration extends Feature
             return;
         }
 
-        $this->withParentSpanIfSampled(function (Span $parentSpan) use ($event) {
+        $this->withParentSpanIfSampled(function (Span $parentSpan) use ($event): void {
             if ($event instanceof Events\RetrievingKey || $event instanceof Events\RetrievingManyKeys) {
                 $keys = $this->normalizeKeyOrKeys(
                     $event instanceof Events\RetrievingKey

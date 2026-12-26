@@ -36,8 +36,8 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
         // Off the hour, so only the every-minute task is due
         Carbon::setTestNow('2026-01-01 12:30:00');
 
-        $this->getScheduler()->call(function () {})->name('send-report')->hourly();
-        $this->getScheduler()->call(function () {})->name('every-minute')->everyMinute();
+        $this->getScheduler()->call(function (): void {})->name('send-report')->hourly();
+        $this->getScheduler()->call(function (): void {})->name('every-minute')->everyMinute();
 
         // Laravel only dispatches `CommandStarting` outside of unit tests
         $this->startCommand('schedule:run');
@@ -53,7 +53,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
     public function testScheduledTasksAreNotMonitoredByOtherCommands(): void
     {
-        $task = $this->getScheduler()->call(function () {})->name('send-report');
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report');
 
         $this->startCommand('schedule:list');
         $task->run($this->app);
@@ -63,7 +63,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
     public function testManuallyMonitoredTaskIsNotMonitoredTwice(): void
     {
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->sentryMonitor('custom-slug');
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->sentryMonitor('custom-slug');
 
         $this->startCommand('schedule:run');
         $this->startCommand('schedule:run');
@@ -75,7 +75,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
     public function testUnnamedClosureIsNotMonitored(): void
     {
-        $task = $this->getScheduler()->call(function () {});
+        $task = $this->getScheduler()->call(function (): void {});
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -86,9 +86,9 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testExcludedTasksAreNotMonitored(): void
     {
         $tasks = [
-            $this->getScheduler()->call(function () {})->name('excluded:by-name'),
-            $this->getScheduler()->call(function () {})->name('report-skipped'),
-            $this->getScheduler()->call(function () {})->name('report-included'),
+            $this->getScheduler()->call(function (): void {})->name('excluded:by-name'),
+            $this->getScheduler()->call(function (): void {})->name('report-skipped'),
+            $this->getScheduler()->call(function (): void {})->name('report-included'),
         ];
 
         $this->startCommand('schedule:run');
@@ -104,8 +104,8 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testTasksSharingASlugAreNotMonitored(): void
     {
         $logs = $this->captureSdkLogs();
-        $hourly = $this->getScheduler()->call(function () {})->name('send-report')->hourly();
-        $daily = $this->getScheduler()->call(function () {})->name('send-report')->daily();
+        $hourly = $this->getScheduler()->call(function (): void {})->name('send-report')->hourly();
+        $daily = $this->getScheduler()->call(function (): void {})->name('send-report')->daily();
 
         $this->startCommand('schedule:run');
         $hourly->run($this->app);
@@ -118,8 +118,8 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testTaskWithAnExplicitSlugIsMonitoredNextToATaskWithTheSameName(): void
     {
         $logs = $this->captureSdkLogs();
-        $hourly = $this->getScheduler()->call(function () {})->name('send-report')->hourly()->sentryMonitor('send-report-hourly');
-        $daily = $this->getScheduler()->call(function () {})->name('send-report')->daily();
+        $hourly = $this->getScheduler()->call(function (): void {})->name('send-report')->hourly()->sentryMonitor('send-report-hourly');
+        $daily = $this->getScheduler()->call(function (): void {})->name('send-report')->daily();
 
         $this->startCommand('schedule:run');
         $hourly->run($this->app);
@@ -133,9 +133,9 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testTaskSharingASlugWithAManuallyMonitoredTaskIsNotMonitored(): void
     {
         $logs = $this->captureSdkLogs();
-        $this->getScheduler()->call(function () {})->name('send-report')->daily()->sentryMonitor();
-        $hourly = $this->getScheduler()->call(function () {})->name('other-report')->hourly();
-        $this->getScheduler()->call(function () {})->name('send-report')->hourly()->sentryMonitor('scheduled_other-report');
+        $this->getScheduler()->call(function (): void {})->name('send-report')->daily()->sentryMonitor();
+        $hourly = $this->getScheduler()->call(function (): void {})->name('other-report')->hourly();
+        $this->getScheduler()->call(function (): void {})->name('send-report')->hourly()->sentryMonitor('scheduled_other-report');
 
         $this->startCommand('schedule:run');
         $hourly->run($this->app);
@@ -146,7 +146,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
     public function testLongSlugIsHashed(): void
     {
-        $task = $this->getScheduler()->call(function () {})->name(str_repeat('send-report-', 10))->hourly();
+        $task = $this->getScheduler()->call(function (): void {})->name(str_repeat('send-report-', 10))->hourly();
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -160,8 +160,8 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testLongUniqueSlugsStayDistinct(): void
     {
         $prefix = str_repeat('send-report-', 5);
-        $first = $this->getScheduler()->call(function () {})->name($prefix . 'first')->hourly();
-        $second = $this->getScheduler()->call(function () {})->name($prefix . 'second')->hourly();
+        $first = $this->getScheduler()->call(function (): void {})->name($prefix . 'first')->hourly();
+        $second = $this->getScheduler()->call(function (): void {})->name($prefix . 'second')->hourly();
 
         $this->startCommand('schedule:run');
         $first->run($this->app);
@@ -179,7 +179,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
      */
     public function testMonitorConfig(callable $configure, ?string $expectedCrontab): void
     {
-        $task = $configure($this->getScheduler()->call(function () {})->name('send-report')->timezone('UTC'));
+        $task = $configure($this->getScheduler()->call(function (): void {})->name('send-report')->timezone('UTC'));
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -220,7 +220,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
         Carbon::setTestNow('2026-02-10 12:00:00');
 
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->timezone('UTC')->lastDayOfMonth();
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->timezone('UTC')->lastDayOfMonth();
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -231,7 +231,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     public function testTaskWithAnUnsupportedScheduleIsNotMonitored(): void
     {
         $logs = $this->captureSdkLogs();
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->timezone('UTC')->daily()->when(function () { return true; });
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->timezone('UTC')->daily()->when(function () { return true; });
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -242,7 +242,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
 
     public function testManuallyMonitoredTaskWithAnUnsupportedScheduleChecksInWithoutAConfig(): void
     {
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->daily()->when(function () { return true; })->sentryMonitor('custom-slug', null, null, false);
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->daily()->when(function () { return true; })->sentryMonitor('custom-slug', null, null, false);
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -255,7 +255,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     {
         Carbon::setTestNow('2026-02-10 12:00:00');
 
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->timezone('UTC')->monthlyOn(15);
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->timezone('UTC')->monthlyOn(15);
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -269,7 +269,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
             $this->markTestSkipped('Sub-minute tasks require Laravel 10.15+.');
         }
 
-        $task = $this->getScheduler()->call(function () {})->name('send-report')->everyTenSeconds();
+        $task = $this->getScheduler()->call(function (): void {})->name('send-report')->everyTenSeconds();
 
         $this->startCommand('schedule:run');
         $task->run($this->app);
@@ -281,7 +281,7 @@ class ConsoleSchedulingMonitorAllTasksTest extends TestCase
     {
         $this->resetApplicationWithConfig([]);
 
-        $this->getScheduler()->call(function () {})->name('every-minute')->everyMinute();
+        $this->getScheduler()->call(function (): void {})->name('every-minute')->everyMinute();
 
         $this->startCommand('schedule:run');
         $this->artisan('schedule:run');
