@@ -14,8 +14,6 @@ class Filesize
      *
      * @param int $bytes    The amount of bytes to convert to human readable format.
      * @param int $decimals The number of decimals to use in the resulting string.
-     *
-     * @return string
      */
     public static function toHuman(int $bytes, int $decimals = 2): string
     {

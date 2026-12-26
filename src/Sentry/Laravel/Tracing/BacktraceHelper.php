@@ -66,10 +66,6 @@ class BacktraceHelper
 
     /**
      * Takes a frame and if it's a compiled view path returns the original view path.
-     *
-     * @param \Sentry\Frame $frame
-     *
-     * @return string|null
      */
     public function getOriginalViewPathForFrameOfCompiledViewPath(Frame $frame): ?string
     {

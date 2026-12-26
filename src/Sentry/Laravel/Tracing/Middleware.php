@@ -70,9 +70,6 @@ class Middleware
     /**
      * Handle an incoming request.
      *
-     * @param \Illuminate\Http\Request $request
-     * @param \Closure $next
-     *
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
@@ -87,10 +84,7 @@ class Middleware
     /**
      * Handle the application termination.
      *
-     * @param \Illuminate\Http\Request $request
      * @param mixed $response
-     *
-     * @return void
      */
     public function terminate(Request $request, $response): void
     {
@@ -131,8 +125,6 @@ class Middleware
      * Set the timestamp of application bootstrap completion.
      *
      * @param float|null $timestamp The unix timestamp of the booted event, default to `microtime(true)` if not `null`.
-     *
-     * @return void
      *
      * @internal This method should only be invoked right after the application has finished "booting".
      */

@@ -65,8 +65,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Adds a breadcrumb if the integration is enabled for Laravel.
-     *
-     * @param Breadcrumb $breadcrumb
      */
     public static function addBreadcrumb(Breadcrumb $breadcrumb): void
     {
@@ -81,8 +79,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Configures the scope if the integration is enabled for Laravel.
-     *
-     * @param callable $callback
      */
     public static function configureScope(callable $callback): void
     {
@@ -95,17 +91,11 @@ class Integration implements IntegrationInterface
         configureScope($callback);
     }
 
-    /**
-     * @return null|string
-     */
     public static function getTransaction(): ?string
     {
         return self::$transaction;
     }
 
-    /**
-     * @param null|string $transaction
-     */
     public static function setTransaction(?string $transaction): void
     {
         self::$transaction = $transaction;
@@ -143,8 +133,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Extract the readable name for a route and the transaction source for where that route name came from.
-     *
-     * @param \Illuminate\Routing\Route $route
      *
      * @return array{0: string, 1: \Sentry\Tracing\TransactionSource}
      *
@@ -191,8 +179,6 @@ class Integration implements IntegrationInterface
     /**
      * Retrieve the meta tags with tracing information to link this request to front-end requests.
      * This propagates the Dynamic Sampling Context.
-     *
-     * @return string
      */
     public static function sentryMeta(): string
     {
@@ -201,8 +187,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Retrieve the `sentry-trace` meta tag with tracing information to link this request to front-end requests.
-     *
-     * @return string
      */
     public static function sentryTracingMeta(): string
     {
@@ -213,7 +197,6 @@ class Integration implements IntegrationInterface
      * Retrieve the `traceparent` meta tag with tracing information to link this request to front-end requests.
      *
      * @deprecated since version 4.14. To be removed in version 5.0.
-     * @return string
      */
     public static function sentryW3CTracingMeta(): string
     {
@@ -223,8 +206,6 @@ class Integration implements IntegrationInterface
     /**
      * Retrieve the `baggage` meta tag with information to link this request to front-end requests.
      * This propagates the Dynamic Sampling Context.
-     *
-     * @return string
      */
     public static function sentryBaggageMeta(): string
     {
@@ -238,10 +219,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Capture a unhandled exception and report it to Sentry.
-     *
-     * @param \Throwable $throwable
-     *
-     * @return \Sentry\EventId|null
      */
     public static function captureUnhandledException(Throwable $throwable): ?EventId
     {
@@ -265,8 +242,6 @@ class Integration implements IntegrationInterface
      * @param callable|null $callback                 Optional callback to be called after the violation is reported to Sentry.
      * @param bool          $suppressDuplicateReports Whether to suppress duplicate reports of the same violation.
      * @param bool          $reportAfterResponse      Whether to delay sending the report to after the response has been sent.
-     *
-     * @return callable
      */
     public static function missingAttributeViolationReporter(?callable $callback = null, bool $suppressDuplicateReports = true, bool $reportAfterResponse = true): callable
     {
@@ -279,8 +254,6 @@ class Integration implements IntegrationInterface
      * @param callable|null $callback                 Optional callback to be called after the violation is reported to Sentry.
      * @param bool          $suppressDuplicateReports Whether to suppress duplicate reports of the same violation.
      * @param bool          $reportAfterResponse      Whether to delay sending the report to after the response has been sent.
-     *
-     * @return callable
      */
     public static function lazyLoadingViolationReporter(?callable $callback = null, bool $suppressDuplicateReports = true, bool $reportAfterResponse = true): callable
     {
@@ -293,8 +266,6 @@ class Integration implements IntegrationInterface
      * @param callable|null $callback                 Optional callback to be called after the violation is reported to Sentry.
      * @param bool          $suppressDuplicateReports Whether to suppress duplicate reports of the same violation.
      * @param bool          $reportAfterResponse      Whether to delay sending the report to after the response has been sent.
-     *
-     * @return callable
      */
     public static function discardedAttributeViolationReporter(?callable $callback = null, bool $suppressDuplicateReports = true, bool $reportAfterResponse = true): callable
     {
@@ -305,8 +276,6 @@ class Integration implements IntegrationInterface
      * Try to make an educated guess if the call came from the Laravel `report` helper.
      *
      * @see https://github.com/laravel/framework/blob/008a4dd49c3a13343137d2bc43297e62006c7f29/src/Illuminate/Foundation/helpers.php#L667-L682
-     *
-     * @return bool
      */
     private static function makeAnEducatedGuessIfTheExceptionMaybeWasHandled(): bool
     {

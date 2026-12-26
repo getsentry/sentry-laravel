@@ -114,12 +114,6 @@ class EventHandler
      */
     private $pushedOctaneScope = false;
 
-    /**
-     * EventHandler constructor.
-     *
-     * @param \Illuminate\Contracts\Container\Container $container
-     * @param array                                     $config
-     */
     public function __construct(Container $container, array $config)
     {
         $this->container = $container;
@@ -169,7 +163,6 @@ class EventHandler
     /**
      * Pass through the event and capture any errors.
      *
-     * @param string       $method
      * @param array<mixed> $arguments
      *
      * @return void
@@ -279,8 +272,6 @@ class EventHandler
      * Configures the user scope with the user data and values from the HTTP request.
      *
      * @param mixed $authUser
-     *
-     * @return void
      */
     private function configureUserScopeFromModel($authUser): void
     {

@@ -15,8 +15,6 @@ abstract class BaseServiceProvider extends ServiceProvider
 
     /**
      * Check if a DSN was set in the config.
-     *
-     * @return bool
      */
     protected function hasDsnSet(): bool
     {
@@ -27,8 +25,6 @@ abstract class BaseServiceProvider extends ServiceProvider
 
     /**
      * Check if Spotlight was enabled in the config.
-     *
-     * @return bool
      */
     protected function hasSpotlightEnabled(): bool
     {
@@ -39,8 +35,6 @@ abstract class BaseServiceProvider extends ServiceProvider
 
     /**
      * Retrieve the user configuration.
-     *
-     * @return array
      */
     protected function getUserConfig(): array
     {
@@ -55,8 +49,6 @@ abstract class BaseServiceProvider extends ServiceProvider
      * Because of `traces_sampler` being dynamic we can never be 100% confident but that is also not important.
      *
      * @deprecated since version 4.6. To be removed in version 5.0.
-     *
-     * @return bool
      */
     protected function couldHavePerformanceTracingEnabled(): bool
     {

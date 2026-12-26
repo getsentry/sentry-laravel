@@ -78,9 +78,6 @@ class EventHandler
      */
     private $currentSpanStack = [];
 
-    /**
-     * EventHandler constructor.
-     */
     public function __construct(array $config)
     {
         $this->traceSqlQueries = ($config['sql_queries'] ?? true) === true;
@@ -115,7 +112,6 @@ class EventHandler
     /**
      * Pass through the event and capture any errors.
      *
-     * @param string $method
      * @param array<mixed> $arguments
      *
      * @return void
