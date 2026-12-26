@@ -142,6 +142,7 @@ class TestCommand extends Command
             }
 
             /**
+             * @param string             $level
              * @param string|\Stringable $message
              */
             public function log($level, $message, array $context = []): void

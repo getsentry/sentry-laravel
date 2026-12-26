@@ -37,12 +37,6 @@ parameters:
 			path: src/Sentry/Laravel/Console/PublishCommand.php
 
 		-
-			message: '#^Part \$level \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: src/Sentry/Laravel/Console/TestCommand.php
-
-		-
 			message: '#^Access to property \$token on an unknown class Laravel\\Sanctum\\Events\\TokenAuthenticated\.$#'
 			identifier: class.notFound
 			count: 1
