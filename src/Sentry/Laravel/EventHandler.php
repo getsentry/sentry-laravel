@@ -114,9 +114,6 @@ class EventHandler
      */
     private $pushedOctaneScope = false;
 
-    /**
-     * EventHandler constructor.
-     */
     public function __construct(Container $container, array $config)
     {
         $this->container = $container;
