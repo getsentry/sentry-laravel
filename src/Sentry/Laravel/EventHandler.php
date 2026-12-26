@@ -116,9 +116,6 @@ class EventHandler
 
     /**
      * EventHandler constructor.
-     *
-     * @param \Illuminate\Contracts\Container\Container $container
-     * @param array                                     $config
      */
     public function __construct(Container $container, array $config)
     {
@@ -169,7 +166,6 @@ class EventHandler
     /**
      * Pass through the event and capture any errors.
      *
-     * @param string       $method
      * @param array<mixed> $arguments
      *
      * @return void

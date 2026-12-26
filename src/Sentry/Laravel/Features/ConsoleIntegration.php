@@ -74,8 +74,6 @@ class ConsoleIntegration extends Feature
     /**
      * Extract the command input arguments if possible.
      *
-     * @param \Symfony\Component\Console\Input\InputInterface|null $input
-     *
      * @return string|null
      */
     private function extractConsoleCommandInput(?InputInterface $input): ?string

@@ -70,9 +70,6 @@ class Middleware
     /**
      * Handle an incoming request.
      *
-     * @param \Illuminate\Http\Request $request
-     * @param \Closure $next
-     *
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
@@ -87,7 +84,6 @@ class Middleware
     /**
      * Handle the application termination.
      *
-     * @param \Illuminate\Http\Request $request
      * @param mixed $response
      *
      * @return void

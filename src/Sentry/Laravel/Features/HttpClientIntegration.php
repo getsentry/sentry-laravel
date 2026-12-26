@@ -225,8 +225,6 @@ class HttpClientIntegration extends Feature
     /**
      * Construct a full URI.
      *
-     * @param string $url
-     *
      * @return UriInterface
      */
     private function getFullUri(string $url): UriInterface
@@ -236,8 +234,6 @@ class HttpClientIntegration extends Feature
 
     /**
      * Construct a partial URI, excluding the authority, query and fragment parts.
-     *
-     * @param UriInterface $uri
      *
      * @return string
      */

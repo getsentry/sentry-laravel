@@ -65,8 +65,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Adds a breadcrumb if the integration is enabled for Laravel.
-     *
-     * @param Breadcrumb $breadcrumb
      */
     public static function addBreadcrumb(Breadcrumb $breadcrumb): void
     {
@@ -81,8 +79,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Configures the scope if the integration is enabled for Laravel.
-     *
-     * @param callable $callback
      */
     public static function configureScope(callable $callback): void
     {
@@ -103,9 +99,6 @@ class Integration implements IntegrationInterface
         return self::$transaction;
     }
 
-    /**
-     * @param null|string $transaction
-     */
     public static function setTransaction(?string $transaction): void
     {
         self::$transaction = $transaction;
@@ -143,8 +136,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Extract the readable name for a route and the transaction source for where that route name came from.
-     *
-     * @param \Illuminate\Routing\Route $route
      *
      * @return array{0: string, 1: \Sentry\Tracing\TransactionSource}
      *
@@ -238,8 +229,6 @@ class Integration implements IntegrationInterface
 
     /**
      * Capture a unhandled exception and report it to Sentry.
-     *
-     * @param \Throwable $throwable
      *
      * @return \Sentry\EventId|null
      */

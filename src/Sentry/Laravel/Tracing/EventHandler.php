@@ -115,7 +115,6 @@ class EventHandler
     /**
      * Pass through the event and capture any errors.
      *
-     * @param string $method
      * @param array<mixed> $arguments
      *
      * @return void
