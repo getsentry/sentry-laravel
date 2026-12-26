@@ -275,8 +275,6 @@ class EventHandler
      * Configures the user scope with the user data and values from the HTTP request.
      *
      * @param mixed $authUser
-     *
-     * @return void
      */
     private function configureUserScopeFromModel($authUser): void
     {
