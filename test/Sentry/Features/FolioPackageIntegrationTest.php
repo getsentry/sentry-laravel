@@ -42,7 +42,7 @@ class FolioPackageIntegrationTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        tap($app['config'], static function (Repository $config) {
+        tap($app['config'], static function (Repository $config): void {
             // This is done to prevent noise from the database queries in the breadcrumbs
             $config->set('sentry.breadcrumbs.sql_queries', false);
 

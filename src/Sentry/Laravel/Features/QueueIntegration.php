@@ -283,7 +283,7 @@ class QueueIntegration extends Feature
 
         // When a job starts, we want to make sure the scope is cleared of breadcrumbs
         // as well as setting a new propagation context.
-        SentrySdk::getCurrentHub()->configureScope(static function (Scope $scope) {
+        SentrySdk::getCurrentHub()->configureScope(static function (Scope $scope): void {
             $scope->clearBreadcrumbs();
             $scope->setPropagationContext(PropagationContext::fromDefaults());
         });

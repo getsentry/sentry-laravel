@@ -51,7 +51,7 @@ abstract class ModelViolationReporter
         $origin = $this->resolveEventOrigin();
 
         if ($this->reportAfterResponse) {
-            app()->terminating(function () use ($model, $property, $origin) {
+            app()->terminating(function () use ($model, $property, $origin): void {
                 $this->report($model, $property, $origin);
             });
         } else {
@@ -85,14 +85,14 @@ abstract class ModelViolationReporter
     /** @param array<string, mixed>|null $origin */
     private function report(Model $model, string $property, $origin): void
     {
-        SentrySdk::getCurrentHub()->withScope(function (Scope $scope) use ($model, $property, $origin) {
+        SentrySdk::getCurrentHub()->withScope(function (Scope $scope) use ($model, $property, $origin): void {
             $scope->setContext('violation', array_merge([
                 'model' => get_class($model),
                 'origin' => $origin,
             ], $this->getViolationContext($model, $property)));
 
             SentrySdk::getCurrentHub()->captureEvent(
-                tap(Event::createEvent(), static function (Event $event) {
+                tap(Event::createEvent(), static function (Event $event): void {
                     $event->setLevel(Severity::warning());
                 }),
                 EventHint::fromArray([

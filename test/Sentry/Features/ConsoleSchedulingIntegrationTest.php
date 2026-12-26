@@ -34,7 +34,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
     {
         /** @var Event $scheduledEvent */
         $scheduledEvent = $this->getScheduler()
-            ->call(function () {})
+            ->call(function (): void {})
             ->sentryMonitor('test-monitor');
 
         $scheduledEvent->run($this->app);
@@ -72,7 +72,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
         try {
             /** @var Event $scheduledEvent */
             $scheduledEvent = $this->getScheduler()
-                ->call(function () {})
+                ->call(function (): void {})
                 ->sentryMonitor('test-monitor');
 
             $scheduledEvent->run($this->app);
@@ -94,7 +94,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
 
         /** @var Event $scheduledEvent */
         $scheduledEvent = $this->getScheduler()
-            ->call(function () {})
+            ->call(function (): void {})
             ->timezone(new DateTimeZone($expectedTimezone))
             ->sentryMonitor('test-timezone-monitor');
 
@@ -117,7 +117,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
 
         /** @var Event $scheduledEvent */
         $scheduledEvent = $this->getScheduler()
-            ->call(function () {})
+            ->call(function (): void {})
             ->everyFiveMinutes()
             ->between('09:00', '17:59')
             ->sentryMonitor('test-monitor', null, null, true, null, null, $expectedSchedule);
@@ -180,7 +180,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $this->getScheduler()->call(function () {})->sentryMonitor();
+        $this->getScheduler()->call(function (): void {})->sentryMonitor();
     }
 
     /** @define-env envWithoutDsnSet */
@@ -188,7 +188,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
     public function testScheduleMacroWithoutDsnSet(): void
     {
         /** @var Event $scheduledEvent */
-        $scheduledEvent = $this->getScheduler()->call(function () {})->sentryMonitor('test-monitor');
+        $scheduledEvent = $this->getScheduler()->call(function (): void {})->sentryMonitor('test-monitor');
 
         $scheduledEvent->run($this->app);
 
@@ -227,7 +227,7 @@ class ConsoleSchedulingIntegrationTest extends TestCase
     #[DefineEnvironment('envSamplingAllTransactions')]
     public function testScheduledClosureCreatesTransaction(): void
     {
-        $this->getScheduler()->call(function () {})->everyMinute();
+        $this->getScheduler()->call(function (): void {})->everyMinute();
 
         $this->artisan('schedule:run');
 

@@ -14,7 +14,7 @@ class LogIntegrationTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        tap($app['config'], static function (Repository $config) {
+        tap($app['config'], static function (Repository $config): void {
             $config->set('logging.channels.sentry', [
                 'driver' => 'sentry',
             ]);

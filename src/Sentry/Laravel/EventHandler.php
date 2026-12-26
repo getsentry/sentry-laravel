@@ -469,7 +469,7 @@ class EventHandler
         SentrySdk::getCurrentHub()->pushScope();
 
         // When a job starts, we want to make sure the scope is cleared of breadcrumbs
-        SentrySdk::getCurrentHub()->configureScope(static function (Scope $scope) {
+        SentrySdk::getCurrentHub()->configureScope(static function (Scope $scope): void {
             $scope->clearBreadcrumbs();
         });
     }

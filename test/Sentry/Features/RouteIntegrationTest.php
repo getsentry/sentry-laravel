@@ -12,12 +12,12 @@ class RouteIntegrationTest extends TestCase
 {
     protected function defineRoutes($router): void
     {
-        $router->group(['prefix' => 'sentry'], function (Router $router) {
+        $router->group(['prefix' => 'sentry'], function (Router $router): void {
             $router->get('/ok', function () {
                 return 'ok';
             });
 
-            $router->get('/abort/{code}', function (int $code) {
+            $router->get('/abort/{code}', function (int $code): void {
                 abort($code);
             });
         });

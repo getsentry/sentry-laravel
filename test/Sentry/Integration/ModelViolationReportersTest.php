@@ -65,7 +65,7 @@ class ModelViolationReportersTest extends TestCase
     {
         $callbackCalled = false;
 
-        $reporter = Integration::missingAttributeViolationReporter(static function () use (&$callbackCalled) {
+        $reporter = Integration::missingAttributeViolationReporter(static function () use (&$callbackCalled): void {
             $callbackCalled = true;
         }, false, false);
 

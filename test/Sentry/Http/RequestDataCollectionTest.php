@@ -133,7 +133,7 @@ class RequestDataCollectionTest extends TestCase
 
     private function captureRequestData(string $method, string $uri, array $parameters = [], array $cookies = [], array $server = [], ?string $content = null): array
     {
-        $this->app['router']->any('/data-collection', static function () {
+        $this->app['router']->any('/data-collection', static function (): void {
             captureMessage('data collection');
         });
 

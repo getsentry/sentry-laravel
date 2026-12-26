@@ -42,7 +42,7 @@ class LivewirePackageIntegration extends Feature
 
     private function registerLivewireThreeEventListeners(LivewireManager $livewireManager): void
     {
-        $livewireManager->listen('mount', function (Component $component, array $data) {
+        $livewireManager->listen('mount', function (Component $component, array $data): void {
             if ($this->isTracingFeatureEnabled(self::FEATURE_KEY)) {
                 $this->handleComponentBoot($component);
             }
@@ -52,7 +52,7 @@ class LivewirePackageIntegration extends Feature
             }
         });
 
-        $livewireManager->listen('hydrate', function (Component $component) {
+        $livewireManager->listen('hydrate', function (Component $component): void {
             if ($this->isTracingFeatureEnabled(self::FEATURE_KEY)) {
                 $this->handleComponentBoot($component);
             }
@@ -76,7 +76,7 @@ class LivewirePackageIntegration extends Feature
         $livewireManager->listen('component.booted', [$this, 'handleComponentBooted']);
 
         if ($this->isTracingFeatureEnabled(self::FEATURE_KEY)) {
-            $livewireManager->listen('component.boot', function ($component) {
+            $livewireManager->listen('component.boot', function ($component): void {
                 $this->handleComponentBoot($component);
             });
 

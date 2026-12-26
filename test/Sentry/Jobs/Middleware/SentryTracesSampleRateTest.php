@@ -112,7 +112,7 @@ class SentryTracesSampleRateTest extends TestCase
         $called = false;
 
         $middleware = new SentryTracesSampleRate(1.0);
-        $middleware->handle(new \stdClass, function () use (&$called) {
+        $middleware->handle(new \stdClass, function () use (&$called): void {
             $called = true;
         });
 
@@ -168,7 +168,7 @@ class SentryTracesSampleRateTest extends TestCase
 
     private function nextMiddleware(): Closure
     {
-        return function () {
+        return function (): void {
             // no-op
         };
     }

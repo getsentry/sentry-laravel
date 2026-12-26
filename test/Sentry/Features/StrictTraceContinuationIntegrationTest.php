@@ -13,7 +13,7 @@ class StrictTraceContinuationIntegrationTest extends TestCase
 
     private function registerRoutes(): void
     {
-        $this->app['router']->group(['prefix' => 'sentry'], function (Router $router) {
+        $this->app['router']->group(['prefix' => 'sentry'], function (Router $router): void {
             $router->get('/strict-trace-continuation', function () {
                 return 'ok';
             });
