@@ -215,6 +215,9 @@ class LivewirePackageIntegration extends Feature
         }
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function mapCallArgumentsToMethodParameters(Component $component, string $method, array $data): ?array
     {
         // If the data is empty there is nothing to do and we can return early
