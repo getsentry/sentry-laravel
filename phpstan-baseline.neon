@@ -91,12 +91,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Ai/AiMessagePart.php
 
 		-
-			message: '#^Property Sentry\\Laravel\\Features\\Ai\\AiMessagePart\:\:\$content \(string\) does not accept string\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Sentry/Laravel/Features/Ai/AiMessagePart.php
-
-		-
 			message: '#^Property Sentry\\Laravel\\Features\\Ai\\AiMessagePart\:\:\$id \(string\) does not accept string\|null\.$#'
 			identifier: assign.propertyType
 			count: 1
