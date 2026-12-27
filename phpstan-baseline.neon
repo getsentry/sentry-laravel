@@ -319,12 +319,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\LivewirePackageIntegration\:\:mapCallArgumentsToMethodParameters\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/LivewirePackageIntegration.php
-
-		-
 			message: '#^Parameter \$request of method Sentry\\Laravel\\Features\\LivewirePackageIntegration\:\:handleComponentBooted\(\) has invalid type Livewire\\Request\.$#'
 			identifier: class.notFound
 			count: 1
