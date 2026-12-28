@@ -155,6 +155,7 @@ class Middleware
         $this->didRouteMatch = false;
 
         // Try $_SERVER['REQUEST_TIME_FLOAT'] then LARAVEL_START and fallback to microtime(true) if neither are defined
+        /** @var float $requestStartTime */
         $requestStartTime = $request->server(
             'REQUEST_TIME_FLOAT',
             defined('LARAVEL_START')

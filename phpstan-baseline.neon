@@ -1717,12 +1717,6 @@ parameters:
 			path: src/Sentry/Laravel/Tracing/Middleware.php
 
 		-
-			message: '#^Parameter \#1 \$startTimestamp of method Sentry\\Tracing\\SpanContext\:\:setStartTimestamp\(\) expects float\|null, array\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sentry/Laravel/Tracing/Middleware.php
-
-		-
 			message: '#^Parameter \#2 \$baggage of function Sentry\\continueTrace expects string, array\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
