@@ -23,7 +23,9 @@ abstract class TracingRoutingDispatcher
 
         // The action name can be a Closure curiously enough... so we guard againt that here
         // @see: https://github.com/getsentry/sentry-laravel/issues/917
-        $action = $route->getActionName() instanceof Closure ? 'Closure' : $route->getActionName();
+        /** @var string|Closure $actionName */
+        $actionName = $route->getActionName();
+        $action = $actionName instanceof Closure ? 'Closure' : $actionName;
 
         $span = $parentSpan->startChild(
             SpanContext::make()
