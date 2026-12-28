@@ -7,9 +7,14 @@ use Livewire\EventBus;
 use Livewire\LivewireManager;
 use Livewire\Request;
 use Sentry\Breadcrumb;
+use Sentry\DataCollection\DataCollectionPolicy;
+use Sentry\DataCollection\HttpMessageType;
+use Sentry\DataCollection\KeyValueCollectionBehavior;
+use Sentry\DataCollection\KeyValueDataFilter;
 use Sentry\Laravel\Features\Concerns\TracksPushedScopesAndSpans;
 use Sentry\Laravel\Integration;
 use Sentry\SentrySdk;
+use Sentry\Serializer\Serializer;
 use Sentry\Tracing\SpanContext;
 use Sentry\Tracing\TransactionSource;
 
@@ -98,7 +103,9 @@ class LivewirePackageIntegration extends Feature
             Breadcrumb::TYPE_DEFAULT,
             'livewire',
             "Component call: {$component->getName()}::{$method}",
-            $this->mapCallArgumentsToMethodParameters($component, $method, $arguments) ?? ['arguments' => $arguments]
+            $this->collectComponentData(function () use ($component, $method, $arguments): array {
+                return $this->mapCallArgumentsToMethodParameters($component, $method, $arguments) ?? ['arguments' => $arguments];
+            })
         ));
     }
 
@@ -136,7 +143,9 @@ class LivewirePackageIntegration extends Feature
             Breadcrumb::TYPE_DEFAULT,
             'livewire',
             "Component mount: {$component->getName()}",
-            $data
+            $this->collectComponentData(static function () use ($data): array {
+                return $data;
+            })
         ));
     }
 
@@ -152,7 +161,10 @@ class LivewirePackageIntegration extends Feature
                 Breadcrumb::TYPE_DEFAULT,
                 'livewire',
                 "Component booted: {$component->getName()}",
-                ['updates' => $request->updates]
+                // The updates hold the property names as values, so sensitive properties cannot be filtered by key
+                DataCollectionPolicy::fromHub(SentrySdk::getCurrentHub())->isLegacyMode() && $this->shouldSendDefaultPii()
+                    ? ['updates' => $request->updates]
+                    : []
             ));
         }
 
@@ -168,13 +180,41 @@ class LivewirePackageIntegration extends Feature
             Breadcrumb::TYPE_DEFAULT,
             'livewire',
             "Component hydrate: {$component->getName()}",
-            $component->all()
+            $this->collectComponentData(static function () use ($component): array {
+                return $component->all();
+            })
         ));
     }
 
     public function handleComponentDehydrate(Component $component): void
     {
         $span = $this->maybeFinishSpan();
+    }
+
+    /**
+     * Component data can hold user input, so it follows the options for the body of the incoming request.
+     *
+     * @param callable(): array<array-key, mixed> $resolveData
+     *
+     * @return array<array-key, mixed>
+     */
+    private function collectComponentData(callable $resolveData): array
+    {
+        $policy = DataCollectionPolicy::fromHub(SentrySdk::getCurrentHub());
+
+        if ($policy->isLegacyMode()) {
+            return $this->shouldSendDefaultPii() ? $resolveData() : [];
+        }
+
+        $options = $policy->getOptions();
+
+        if ($options === null || $policy->getHttpBodyLimit(HttpMessageType::incomingRequest()) === null) {
+            return [];
+        }
+
+        $filter = new KeyValueDataFilter(KeyValueCollectionBehavior::denyList());
+
+        return $filter->filterKeyValueData($resolveData(), [new Serializer($options), 'serialize']) ?? [];
     }
 
     private function updateTransactionName(string $componentName): void
