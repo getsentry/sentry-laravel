@@ -8,6 +8,9 @@ class SentryFilesystemAdapter extends FilesystemAdapter
 {
     use FilesystemAdapterDecorator;
 
+    /**
+     * @param array<string, mixed> $defaultData
+     */
     public function __construct(FilesystemAdapter $filesystem, array $defaultData, bool $recordSpans, bool $recordBreadcrumbs)
     {
         parent::__construct($filesystem->getDriver(), $filesystem->getAdapter(), $filesystem->getConfig());
