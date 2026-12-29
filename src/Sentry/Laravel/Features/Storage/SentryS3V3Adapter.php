@@ -8,6 +8,9 @@ class SentryS3V3Adapter extends AwsS3V3Adapter
 {
     use FilesystemAdapterDecorator;
 
+    /**
+     * @param array<string, mixed> $defaultData
+     */
     public function __construct(AwsS3V3Adapter $filesystem, array $defaultData, bool $recordSpans, bool $recordBreadcrumbs)
     {
         parent::__construct($filesystem->getDriver(), $filesystem->getAdapter(), $filesystem->getConfig(), $filesystem->getClient());
