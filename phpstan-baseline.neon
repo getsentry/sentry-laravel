@@ -1003,12 +1003,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:__construct\(\) has parameter \$defaultData with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryS3V3Adapter.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryS3V3Adapter\:\:append\(\) should return bool but returns mixed\.$#'
 			identifier: return.type
 			count: 1
