@@ -334,7 +334,7 @@ class Integration implements IntegrationInterface
             $nextFrame = $trace[$frameIndex + 1];
 
             // If a class was set or the function name is not `report` we can skip this frame
-            if (isset($nextFrame['class']) || !isset($nextFrame['function']) || $nextFrame['function'] !== 'report') {
+            if (isset($nextFrame['class']) || $nextFrame['function'] !== 'report') {
                 continue;
             }
 
