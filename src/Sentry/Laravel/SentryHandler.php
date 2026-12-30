@@ -199,7 +199,10 @@ class SentryHandler extends AbstractProcessingHandler
                 $scope->addEventProcessor(
                     function (Event $event) use ($record, $logger) {
                         $event->setLevel($this->getLogLevel($record['level']));
-                        $event->setLogger($logger ?? $record['channel']);
+
+                        /** @var string $channel */
+                        $channel = $record['channel'];
+                        $event->setLogger($logger ?? $channel);
 
                         if (!empty($this->environment) && !$event->getEnvironment()) {
                             $event->setEnvironment($this->environment);
