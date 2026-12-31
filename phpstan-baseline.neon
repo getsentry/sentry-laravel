@@ -145,12 +145,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Ai/AiSpanDataBag.php
 
 		-
-			message: '#^Binary operation "\." between ''execute_tool '' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/Sentry/Laravel/Features/AiIntegration.php
-
-		-
 			message: '#^Call to function is_a\(\) with Laravel\\Ai\\Responses\\Data\\ToolCall and ''Laravel\\\\Ai\\\\Responses\\\\Data\\\\ToolCall'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

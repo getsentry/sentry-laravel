@@ -879,7 +879,7 @@ class AiIntegration extends Feature
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{type: string, name: string, description?: string, parameters?: array<string, mixed>}
      */
     private function resolveToolDefinition(Tool $tool): array
     {
