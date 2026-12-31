@@ -31,7 +31,7 @@ class AiMessagePart implements \JsonSerializable
     private $arguments = null;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $modality = null;
 
