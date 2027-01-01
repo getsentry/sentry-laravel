@@ -462,7 +462,7 @@ class CacheIntegration extends Feature
      *
      * @param string[] $values
      *
-     * @return mixed[]
+     * @return string[]
      */
     private function replaceSessionKeys(array $values): array
     {
