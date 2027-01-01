@@ -105,10 +105,13 @@ class LogsHandler extends AbstractProcessingHandler
             unset($context['exception']);
         }
 
+        /** @var int $level */
+        $level = $record['level'];
+
         logger()->aggregator()->add(
             // This seems a little bit of a roundabout way to get the log level, but this is done for compatibility
             self::getLogLevelFromSeverity(
-                self::getSeverityFromLevel($record['level'])
+                self::getSeverityFromLevel($level)
             ),
             $record['message'],
             [],
