@@ -367,12 +367,6 @@ parameters:
 			path: src/Sentry/Laravel/Features/Storage/FilesystemDecorator.php
 
 		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryCloudFilesystem\:\:__call\(\) has parameter \$arguments with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -563,12 +557,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sentry/Laravel/Features/Storage/SentryCloudFilesystem.php
-
-		-
-			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:__call\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sentry/Laravel/Features/Storage/SentryFilesystem.php
 
 		-
 			message: '#^Method Sentry\\Laravel\\Features\\Storage\\SentryFilesystem\:\:__call\(\) has parameter \$arguments with no type specified\.$#'
