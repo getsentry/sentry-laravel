@@ -204,6 +204,9 @@ trait FilesystemDecorator
         return $this->withSentry(__FUNCTION__, func_get_args(), $directory, compact('directory'));
     }
 
+    /**
+     * @return mixed
+     */
     public function __call($name, $arguments)
     {
         return $this->filesystem->{$name}(...$arguments);
