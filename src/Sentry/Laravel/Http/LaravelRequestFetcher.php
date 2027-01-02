@@ -29,6 +29,7 @@ class LaravelRequestFetcher implements RequestFetcherInterface
         }
 
         if ($container->bound(self::CONTAINER_PSR7_INSTANCE_KEY)) {
+            /** @var ServerRequestInterface $request */
             $request = $container->make(self::CONTAINER_PSR7_INSTANCE_KEY);
         } else {
             $request = (new RequestFetcher)->fetchRequest();
